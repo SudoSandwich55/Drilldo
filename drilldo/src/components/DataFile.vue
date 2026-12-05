@@ -17,15 +17,5 @@ function onTestSelect() {
 </script>
 
 <template>
-  <div>
-    <button class="button" @click="onTestSelect()">
-      <span class="but-text">{{ props.name }}</span>
-    </button>
-  </div>
+  <button class="button" @click="onTestSelect()">{{ props.name }}</button>
 </template>
-
-<style scoped>
-.button {
-  width: 100%;
-}
-</style>

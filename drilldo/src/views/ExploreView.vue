@@ -7,6 +7,7 @@ import QuestionModel from '../models/question'
 import QuestionComponent from '../components/QuestionComponent.vue'
 import QuestionControlComponent from '../components/QuestionControlComponent.vue'
 import router from '../router/index'
+import { t } from '@/i18n'
 
 const questionRepo = useRepo(QuestionModel)
 const store = useViewerStore()
@@ -27,31 +28,12 @@ if (questionRepo.all().length === 0) {
 </script>
 
 <template>
-  <div class="explore">
-    <h1>Explore questions</h1>
-    <div class="explore-container">
-      <QuestionComponent
-        v-if="questions.length >= 1"
-        :key="questions[index].id"
-        :question="questions[index]" />
-      <QuestionControlComponent />
-    </div>
+  <div class="page">
+    <h1>{{ t('explore.title') }}</h1>
+    <QuestionComponent
+      v-if="questions.length >= 1"
+      :key="questions[index].id"
+      :question="questions[index]" />
+    <QuestionControlComponent />
   </div>
 </template>
-
-<style scoped>
-.explore {
-  width: 100%;
-  max-width: 600px;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-}
-.explore-container {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 30px;
-}
-</style>

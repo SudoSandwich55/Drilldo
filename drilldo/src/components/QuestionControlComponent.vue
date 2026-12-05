@@ -5,6 +5,8 @@ import { useViewerStore } from '@/stores/viewer'
 import { storeToRefs } from 'pinia'
 
 import QuestionModel from '../models/question'
+import { downloadString } from '@/utils'
+import { t } from '@/i18n'
 
 const MathJax = window.MathJax
 
@@ -65,27 +67,17 @@ function downloadData() {
   stats = stats.sort((a, b) => a.number - b.number)
   downloadString(JSON.stringify(stats, null, 2), 'text/json', 'stats.json')
 }
-function downloadString(text, fileType, fileName) {
-  var blob = new Blob([text], { type: fileType })
-  var a = document.createElement('a')
-  a.download = fileName
-  a.href = URL.createObjectURL(blob)
-  a.dataset.downloadurl = [fileType, a.download, a.href].join(':')
-  a.style.display = 'none'
-  document.body.appendChild(a)
-  a.click()
-  document.body.removeChild(a)
-  setTimeout(function () {
-    URL.revokeObjectURL(a.href)
-  }, 1500)
-}
 </script>
 
 <template>
   <div class="question-control">
     <div class="controls-container">
-      <button v-if="!editMode" class="button" @click="previous()">
-        <span class="but-text">Previous</span>
+      <button
+        v-if="!editMode"
+        class="button light"
+        :aria-label="t('ctrl.previous')"
+        @click="previous()">
+        ‹ <span class="label">{{ t('ctrl.previous') }}</span>
       </button>
       <div class="slider-container">
         <input
@@ -95,66 +87,64 @@ function downloadString(text, fileType, fileName) {
           min="0"
           :max="questions.length - 1"
           step="1"
+          :aria-label="t('ctrl.position')"
           :disabled="!store.viewMode && !store.editMode" />
-        <div class="slider-index">{{ 1 + Number(index) }}/{{ questions.length }}</div>
+        <div class="slider-index muted">{{ 1 + Number(index) }} / {{ questions.length }}</div>
       </div>
-      <button v-if="!editMode" class="button" @click="next()">
-        <span class="but-text">Next</span>
+      <button v-if="!editMode" class="button" :aria-label="t('ctrl.next')" @click="next()">
+        <span class="label">{{ t('ctrl.next') }}</span> ›
       </button>
     </div>
-    <div v-if="!viewMode && !editMode" class="data-container">
+    <div v-if="!viewMode && !editMode" class="button-row">
       <button
         v-if="!questionRepo.find(questions[index].id).showResults"
-        class="button data"
+        class="button light"
         @click="showRes()">
-        <span class="but-text">Results</span>
+        {{ t('ctrl.results') }}
       </button>
-      <button class="button data" @click="downloadData()">
-        <span class="but-text">Download stats</span>
+      <button class="button light" @click="downloadData()">
+        {{ t('ctrl.downloadStats') }}
       </button>
     </div>
   </div>
 </template>
 
 <style scoped>
-.controls-container {
-  display: flex;
-  flex-direction: row;
-  max-width: 600px;
-  width: 100%;
-  gap: 10px;
-  margin-bottom: 20px;
-}
-.data-container {
-  display: flex;
-  flex-direction: row;
-  max-width: 600px;
-  width: 100%;
-  gap: 10px;
-  margin-bottom: 20px;
-}
-.button {
-  width: 100px;
-}
-.button.data {
-  width: 100%;
-}
-.slider-container {
-  width: 100%;
-}
-.slider {
+/* stays reachable at the bottom of the screen on long questions */
+.question-control {
+  position: sticky;
+  bottom: 0;
   display: flex;
   flex-direction: column;
-  width: 100%;
-  height: 15px;
-  border-radius: 15px;
+  gap: 8px;
+  padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
+  background: var(--bg);
+  border-top: 1px solid var(--border);
 }
-
-.slider::-webkit-slider-thumb {
-  width: 15px;
-  height: 15px;
+.controls-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.controls-container > .button {
+  min-width: 56px;
+}
+.slider-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.slider {
+  width: 100%;
 }
 .slider-index {
-  text-align: center;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 479px) {
+  .label {
+    display: none;
+  }
 }
 </style>

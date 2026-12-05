@@ -4,6 +4,7 @@ import { useViewerStore } from '@/stores/viewer'
 
 import BuiltInTestsComponent from '../components/BuiltInTestsComponent.vue'
 import QuestionModel from '../models/question'
+import { t } from '@/i18n'
 
 const questionRepo = useRepo(QuestionModel)
 const store = useViewerStore()
@@ -12,59 +13,26 @@ store.showMobileMenu = false
 </script>
 
 <template>
-  <div class="home">
-    <div class="load-route">
-      <h3>Load your questions here:</h3>
-      <button class="explore button" @click="$router.push('/load')">
-        <span class="but-text">Load data</span>
-      </button>
+  <div class="page">
+    <div>
+      <h1>Drilldo</h1>
+      <p class="muted">{{ t('home.tagline') }}</p>
     </div>
     <BuiltInTestsComponent />
-    <div v-if="questionRepo.all().length" class="navigator offset">
-      <div class="but-par">
-        <p class="explore text">Explore questions to revise your knowledge:</p>
-        <button class="explore button" @click="$router.push('/explore')">
-          <span class="but-text">Explore questions</span>
-        </button>
-      </div>
-      <div class="but-par">
-        <p class="test text">Or you can start testing right away:</p>
-        <button class="test button" @click="$router.push('/test')">
-          <span class="but-text">Start testing</span>
-        </button>
-      </div>
-    </div>
-    <!-- Provide basic navigation and have the ability to use preincluded question sets here -->
+    <section v-if="questionRepo.all().length" class="card stack">
+      <p class="muted">{{ t('home.exploreText') }}</p>
+      <button class="button" @click="$router.push('/explore')">
+        {{ t('home.exploreButton') }}
+      </button>
+      <p class="muted">{{ t('home.testText') }}</p>
+      <button class="button" @click="$router.push('/test')">{{ t('home.testButton') }}</button>
+    </section>
+    <section class="card stack">
+      <h2>{{ t('home.loadHeading') }}</h2>
+      <p class="muted">{{ t('home.loadText') }}</p>
+      <button class="button light" @click="$router.push('/load')">
+        {{ t('home.loadButton') }}
+      </button>
+    </section>
   </div>
 </template>
-
-<style scoped>
-.home {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  max-width: 500px;
-  place-items: center;
-  gap: 15px;
-}
-.load-route {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-}
-.navigator {
-  width: 100%;
-}
-.offset {
-  padding-top: 10px;
-}
-.button {
-  width: 100%;
-}
-h1 {
-  width: 100%;
-}
-h3 {
-  padding-bottom: 10px;
-}
-</style>

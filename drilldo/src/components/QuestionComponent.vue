@@ -10,45 +10,43 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="question">
-    <div class="question-title">{{ props.question.number }}. {{ props.question.question }}</div>
-    <div v-if="props.question.image !== ''" class="image">
-      <img :src="props.question.image" />
-    </div>
+  <article class="card question">
+    <h2 class="question-title">
+      <span class="question-number">{{ props.question.number }}.</span>
+      {{ props.question.question }}
+    </h2>
+    <img
+      v-if="props.question.image !== ''"
+      class="question-image"
+      :src="props.question.image"
+      alt="" />
     <div class="answers">
       <AnswerComponent
         v-for="answer in props.question.answers"
-        :key="props.number + '-' + answer.text"
+        :key="answer.id"
         :question-id="props.question.id"
         :answer-id="answer.id" />
     </div>
-  </div>
+  </article>
 </template>
 
 <style scoped>
 .question {
   display: flex;
   flex-direction: column;
-  place-items: center;
-  width: 100%;
-  gap: 15px;
+  gap: 16px;
 }
-.image {
+.question-number {
+  color: var(--muted);
+}
+.question-image {
   max-width: 100%;
+  align-self: center;
+  border-radius: var(--radius);
 }
-.image img {
-  max-width: 100%;
-}
-
-.question-title {
-  width: 100%;
-}
-
 .answers {
-  gap: 5px;
   display: flex;
   flex-direction: column;
-  place-items: center;
-  width: 100%;
+  gap: 8px;
 }
 </style>

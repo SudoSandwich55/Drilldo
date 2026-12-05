@@ -1,11 +1,14 @@
 <script setup>
+import { computed } from 'vue'
 import { useViewerStore } from '@/stores/viewer'
 import { storeToRefs } from 'pinia'
+import { t } from '@/i18n'
 
 const props = defineProps(['answerId'])
 const store = useViewerStore()
 
 const { editQuestion } = storeToRefs(store)
+const answer = computed(() => editQuestion.value.answers.find((x) => x.id === props.answerId))
 
 function deleteAnswer() {
   const answerIndex = editQuestion.value.answers.findIndex((x) => x.id === props.answerId)
@@ -15,69 +18,33 @@ function deleteAnswer() {
 
 <template>
   <div class="answer-editor">
-    <div class="delete-answer">
-      <button class="button red" @click="deleteAnswer()">
-        <span class="but-text">X</span>
-      </button>
-    </div>
-    <input
-      v-model="editQuestion.answers.find((x) => x.id === props.answerId).text"
-      type="textbox"
-      name="title"
-      placeholder="Answer text" />
-    <div class="correct-selection">
-      <span>Correct</span>
-      <input
-        v-model="editQuestion.answers.find((x) => x.id === props.answerId).correct"
-        type="checkbox" />
-    </div>
+    <button class="button red delete" :aria-label="t('a.delete')" @click="deleteAnswer()">✕</button>
+    <input v-model="answer.text" type="text" name="title" :placeholder="t('a.placeholder')" />
+    <label class="correct">
+      <input v-model="answer.correct" type="checkbox" />
+      {{ t('a.correct') }}
+    </label>
   </div>
 </template>
 
 <style scoped>
-.delete-answer {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
 .answer-editor {
   display: flex;
-  flex-direction: row;
-  width: 100%;
-  gap: 20px;
-}
-.correct-selection {
-  display: flex;
-  flex-direction: row;
-  width: 100px;
-  justify-content: flex-end;
-  gap: 10px;
-}
-.correct-selection span {
-  display: inline-flex;
   align-items: center;
+  gap: 8px;
 }
-.answer-editor input[type='textbox'] {
+.answer-editor input[type='text'] {
+  flex: 1;
+}
+.delete {
+  min-width: 44px;
+  padding: 0;
+}
+.correct {
   display: flex;
-  flex-direction: row;
-  width: 100%;
-  text-align: right;
-  background-color: var(--color-background);
-  color: var(--color-text);
-  border-radius: 5px;
-  padding: 5px 5px;
-  border: 1px solid var(--color-text);
-}
-.answer-editor input[type='checkbox'] {
-  display: flex;
-  flex-direction: row;
-  width: 18px;
-}
-.but-text {
-  line-height: 12px;
-}
-.button {
-  height: fit-content;
-  padding: 5px 10px;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  cursor: pointer;
 }
 </style>

@@ -6,6 +6,8 @@ import { storeToRefs } from 'pinia'
 import QuestionModel from '../models/question'
 import ModifyQuestionComponent from '../components/ModifyQuestionComponent.vue'
 import QuestionControlComponent from '../components/QuestionControlComponent.vue'
+import { downloadString } from '@/utils'
+import { t } from '@/i18n'
 
 const questionRepo = useRepo(QuestionModel)
 const store = useViewerStore()
@@ -56,86 +58,23 @@ function downloadQuestions() {
   questions = questions.sort((a, b) => a.number - b.number)
   downloadString(JSON.stringify(questions, null, 2), 'text/json', 'questions.json')
 }
-function downloadString(text, fileType, fileName) {
-  var blob = new Blob([text], { type: fileType })
-  var a = document.createElement('a')
-  a.download = fileName
-  a.href = URL.createObjectURL(blob)
-  a.dataset.downloadurl = [fileType, a.download, a.href].join(':')
-  a.style.display = 'none'
-  document.body.appendChild(a)
-  a.click()
-  document.body.removeChild(a)
-  setTimeout(function () {
-    URL.revokeObjectURL(a.href)
-  }, 1500)
-}
 </script>
 
 <template>
-  <div class="edit">
-    <h1>Edit question sets</h1>
-    <p class="note">
-      NOTE: Remember to save each question you modify or your changes will be lost.
-    </p>
-    <div class="edit-container">
-      <ModifyQuestionComponent
-        v-if="store.questions.length >= 1"
-        :key="questions[index].id"
-        :question-id="questions[index].id" />
-      <div class="edit-controls">
-        <div class="question-buttons">
-          <button class="button red" @click="deleteQuestion()">
-            <span class="but-text">Delete question</span>
-          </button>
-          <button class="button" @click="downloadQuestions()">
-            <span class="but-text">Download questions</span>
-          </button>
-          <button class="button green" @click="addQuestion()">
-            <span class="but-text">Add question</span>
-          </button>
-        </div>
-        <QuestionControlComponent />
-      </div>
+  <div class="page">
+    <div>
+      <h1>{{ t('edit.title') }}</h1>
+      <p class="muted">{{ t('edit.note') }}</p>
     </div>
+    <ModifyQuestionComponent
+      v-if="store.questions.length >= 1"
+      :key="questions[index].id"
+      :question-id="questions[index].id" />
+    <div class="button-row">
+      <button class="button red" @click="deleteQuestion()">{{ t('edit.delete') }}</button>
+      <button class="button light" @click="downloadQuestions()">{{ t('edit.download') }}</button>
+      <button class="button green" @click="addQuestion()">{{ t('edit.add') }}</button>
+    </div>
+    <QuestionControlComponent />
   </div>
 </template>
-
-<style scoped>
-.edit {
-  width: 100%;
-  max-width: 600px;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-}
-
-.edit .note {
-  font-style: italic;
-}
-
-.edit-container {
-  max-width: 600px;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 30px;
-}
-.edit-controls {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  gap: 20px;
-}
-.question-buttons {
-  display: flex;
-  flex-direction: row;
-  width: 100%;
-  gap: 10px;
-}
-.button {
-  width: 100%;
-}
-</style>

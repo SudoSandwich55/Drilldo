@@ -10,7 +10,7 @@ const router = createRouter({
       name: 'home',
       component: HomeView,
       meta: {
-        title: 'Drilldo',
+        title: 'title.home',
       },
     },
     {
@@ -21,7 +21,7 @@ const router = createRouter({
       // which is lazy-loaded when the route is visited.
       component: () => import('../views/LoadView.vue'),
       meta: {
-        title: 'Drilldo | Load',
+        title: 'title.load',
       },
     },
     {
@@ -32,7 +32,7 @@ const router = createRouter({
       // which is lazy-loaded when the route is visited.
       component: () => import('../views/ExploreView.vue'),
       meta: {
-        title: 'Drilldo | Explore',
+        title: 'title.explore',
       },
     },
     {
@@ -43,7 +43,7 @@ const router = createRouter({
       // which is lazy-loaded when the route is visited.
       component: () => import('../views/TestView.vue'),
       meta: {
-        title: 'Drilldo | Test',
+        title: 'title.test',
       },
     },
     {
@@ -54,7 +54,7 @@ const router = createRouter({
       // which is lazy-loaded when the route is visited.
       component: () => import('../views/EditView.vue'),
       meta: {
-        title: 'Drilldo | Edit',
+        title: 'title.edit',
       },
     },
     {
@@ -65,20 +65,9 @@ const router = createRouter({
       // which is lazy-loaded when the route is visited.
       component: () => import('../views/AboutView.vue'),
       meta: {
-        title: 'Drilldo | About',
+        title: 'title.about',
       },
     },
   ],
-})
-router.beforeEach((to, from, next) => {
-  // Get the page title from the route meta data that we have defined
-  // See further down below for how we setup this data
-  const title = to.meta.title
-  // If the route has a title, set it as the page title of the document/page
-  if (title) {
-    document.title = title
-  }
-  // Continue resolving the route
-  next()
 })
 export default router

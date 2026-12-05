@@ -1,32 +1,41 @@
 <script setup>
-import { RouterView } from 'vue-router'
+import { watchEffect } from 'vue'
+import { RouterView, useRoute } from 'vue-router'
 import MenuComponent from './components/MenuComponent.vue'
+import { useViewerStore } from '@/stores/viewer'
+import { t } from '@/i18n'
+
+const store = useViewerStore()
+const route = useRoute()
+
+watchEffect(() => {
+  document.documentElement.dataset.theme = store.theme
+  document.documentElement.lang = store.locale
+  if (route.meta.title) document.title = t(route.meta.title)
+})
 </script>
 
 <template>
-  <div class="app-contents">
-    <header>
-      <MenuComponent />
-    </header>
-    <main>
-      <RouterView />
-    </main>
-  </div>
+  <header class="app-header">
+    <MenuComponent />
+  </header>
+  <main>
+    <RouterView />
+  </main>
 </template>
 
 <style scoped>
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
 main {
   display: flex;
   flex-direction: column;
   align-items: center;
-  flex-grow: 1;
-  padding-top: 25px;
-}
-.app-contents {
-  display: flex;
-  flex-direction: column;
-  position: relative;
-  height: 100%;
-  width: 100%;
+  padding: 24px 16px 0;
 }
 </style>

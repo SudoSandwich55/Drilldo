@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { computed } from 'vue'
 import { useViewerStore } from '@/stores/viewer'
 import { storeToRefs } from 'pinia'
 import { useRepo } from 'pinia-orm'
@@ -13,7 +13,15 @@ const questionRepo = useRepo(QuestionModel)
 const props = defineProps(['questionId', 'answerId'])
 const store = useViewerStore()
 const { viewMode } = storeToRefs(store)
-const answer = ref(answerRepo.where('id', props.answerId).first())
+
+const answer = computed(() => answerRepo.find(props.answerId))
+const showResults = computed(() => questionRepo.find(props.questionId).showResults)
+const state = computed(() => ({
+  selected: answer.value.isSelected && !(showResults.value && viewMode.value),
+  correct: showResults.value && answer.value.correct,
+  incorrect:
+    showResults.value && !viewMode.value && !answer.value.correct && answer.value.isSelected,
+}))
 
 function toggleSelection() {
   answerRepo.save({
@@ -41,55 +49,87 @@ function toggleSelection() {
 
 <template>
   <button
-    v-if="!questionRepo.find(props.questionId).showResults"
-    class="button light"
-    :class="{
-      selected: answerRepo.find(props.answerId).isSelected,
-    }"
+    class="answer"
+    :class="state"
+    :aria-pressed="state.selected"
+    :disabled="showResults"
     @click="toggleSelection()">
-    <span class="but-text">{{ answer.text }}</span>
-  </button>
-  <button
-    v-else-if="!viewMode"
-    class="button light"
-    :class="{
-      selected: answerRepo.find(props.answerId).isSelected,
-      correct: answerRepo.find(props.answerId).correct,
-      incorrect:
-        !answerRepo.find(props.answerId).correct && answerRepo.find(props.answerId).isSelected,
-    }"
-    disabled
-    @click="toggleSelection()">
-    <span class="but-text">{{ answer.text }}</span></button
-  ><button
-    v-else
-    class="button light"
-    :class="{
-      correct: answerRepo.find(props.answerId).correct,
-    }"
-    disabled
-    @click="toggleSelection()">
-    <span class="but-text">{{ answer.text }}</span>
+    <span class="mark" aria-hidden="true">{{
+      state.incorrect ? '✗' : state.selected || state.correct ? '✓' : ''
+    }}</span>
+    <span>{{ answer.text }}</span>
   </button>
 </template>
 
 <style scoped>
-.button {
-  width: 95%;
-  text-align: center;
-}
-.button.selected span {
-  font-weight: 900;
-}
-.button.selected {
+.answer {
+  --c: var(--primary);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
   width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
 }
-.button.correct {
-  background-color: var(--green);
-  color: var(--white);
+.answer:disabled {
+  cursor: default;
 }
-.button.incorrect {
-  background-color: var(--red);
-  color: var(--white);
+.mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+}
+.answer.correct {
+  --c: var(--success);
+  background: var(--success-soft);
+}
+.answer.incorrect {
+  --c: var(--danger);
+  background: var(--danger-soft);
+}
+.answer.selected:not(.correct, .incorrect) {
+  background: var(--primary-soft);
+}
+.answer.selected,
+.answer.correct,
+.answer.incorrect {
+  border-color: var(--c);
+}
+.answer.correct .mark,
+.answer.incorrect .mark {
+  border-color: var(--c);
+  color: var(--c);
+}
+.answer.selected .mark {
+  background: var(--c);
+  border-color: var(--c);
+  color: var(--on-color);
+}
+.answer.selected {
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .answer:not(:disabled):hover {
+    border-color: var(--primary);
+  }
 }
 </style>

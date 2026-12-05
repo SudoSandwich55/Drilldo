@@ -15,9 +15,9 @@ export default defineConfig({
         short_name: 'Drilldo',
         description: 'Question set drill app',
         display: 'standalone',
-        background_color: '#012A4A',
+        background_color: '#f5f7fa',
         start_url: '.',
-        theme_color: '#012A4A',
+        theme_color: '#2a6f97',
         icons: [
           {
             src: '/Drilldo/icon-x512.png',

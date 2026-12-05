@@ -2,7 +2,9 @@
 import { useRepo } from 'pinia-orm'
 import { useViewerStore } from '@/stores/viewer'
 import { storeToRefs } from 'pinia'
+import { ref } from 'vue'
 import Compressor from 'compressorjs'
+import { t } from '@/i18n'
 
 import ModifyAnswerComponent from './ModifyAnswerComponent.vue'
 import QuestionModel from '../models/question'
@@ -17,9 +19,7 @@ store.editQuestion = store.questions[store.index]
 
 const { editQuestion } = storeToRefs(store)
 
-function chooseFiles() {
-  document.getElementById('fileUpload').click()
-}
+const fileInput = ref(null)
 function validateQuestionNumber() {
   let originalNumber = -1
   if (questionRepo.find(editQuestion.value.id) == null) {
@@ -71,135 +71,61 @@ function handleImageUpload(event) {
 </script>
 
 <template>
-  <div class="question">
-    <div class="question-data">
-      <div class="question-title">
-        <input v-model="editQuestion.number" type="number" name="number" />
-        <input
-          v-model="editQuestion.question"
-          type="text"
-          name="title"
-          placeholder="Question title" />
-      </div>
-      <div class="question-image">
-        <input
-          id="fileUpload"
-          type="file"
-          accept="image/*"
-          hidden
-          @change="handleImageUpload($event)" />
-        <button class="image-upload button" @click="chooseFiles()">
-          <span class="but-text">Upload image</span>
-        </button>
-        <button
-          v-if="editQuestion.image !== ''"
-          class="image-upload button red"
-          @click="editQuestion.image = ''">
-          <span class="but-text">Delete image</span>
-        </button>
-      </div>
+  <div class="card stack">
+    <div class="question-title">
+      <input
+        v-model="editQuestion.number"
+        class="number"
+        type="number"
+        name="number"
+        :aria-label="t('q.number')" />
+      <input
+        v-model="editQuestion.question"
+        type="text"
+        name="title"
+        :placeholder="t('q.titlePlaceholder')" />
     </div>
-    <div v-if="editQuestion.image !== ''" class="image">
-      <img :src="editQuestion.image" />
+    <div class="button-row">
+      <input
+        ref="fileInput"
+        type="file"
+        accept="image/*"
+        hidden
+        @change="handleImageUpload($event)" />
+      <button class="button light" @click="fileInput.click()">{{ t('q.uploadImage') }}</button>
+      <button v-if="editQuestion.image !== ''" class="button red" @click="editQuestion.image = ''">
+        {{ t('q.deleteImage') }}
+      </button>
     </div>
-    <div class="answers">
+    <img v-if="editQuestion.image !== ''" class="image" :src="editQuestion.image" alt="" />
+    <div class="stack">
       <ModifyAnswerComponent
         v-for="answer in editQuestion.answers"
         :key="answer.id"
         :answer-id="answer.id" />
     </div>
-    <div class="buttons">
-      <button class="button" @click="saveQuestion()">
-        <span class="but-text">Save question</span>
-      </button>
-      <button class="button green" @click="addAnswer()">
-        <span class="but-text">Add answer</span>
-      </button>
+    <div class="button-row">
+      <button class="button" @click="saveQuestion()">{{ t('q.save') }}</button>
+      <button class="button green" @click="addAnswer()">{{ t('q.addAnswer') }}</button>
     </div>
   </div>
 </template>
 
 <style scoped>
-.question {
-  display: flex;
-  flex-direction: column;
-  place-items: center;
-  width: 100%;
-  gap: 15px;
-}
-
-.title {
-  display: flex;
-  padding-bottom: 15px;
-  width: 100%;
-}
-
-.image {
-  max-width: 100%;
-}
-img {
-  max-width: 100%;
-}
-.answers {
-  gap: 5px;
-  display: flex;
-  flex-direction: column;
-  place-items: center;
-  width: 100%;
-}
-.buttons {
-  display: flex;
-  flex-direction: row;
-  width: 100%;
-  gap: 10px;
-}
-.button {
-  width: 100%;
-}
-.question-data {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-}
 .question-title {
   display: flex;
-  flex-direction: row;
-  width: 100%;
-}
-.question-image {
-  display: flex;
-  flex-direction: row;
-  width: 100%;
-  gap: 10px;
-}
-.question-title input[type='number'] {
-  display: flex;
-  flex-direction: row;
-  margin: 10px;
-  width: 55px;
-  text-align: right;
-  background-color: var(--color-background);
-  color: var(--color-text);
-  border-radius: 5px;
-  padding: 5px 5px;
-  border: 1px solid var(--color-text);
+  gap: 8px;
 }
 .question-title input[type='text'] {
-  display: flex;
-  flex-direction: row;
-  margin: 10px;
-  width: 100%;
-  text-align: right;
-  background-color: var(--color-background);
-  color: var(--color-text);
-  border-radius: 5px;
-  padding: 5px 5px;
-  border: 1px solid var(--color-text);
+  flex: 1;
 }
-.question-data input[type='checkbox'] {
-  display: flex;
-  flex-direction: row;
-  margin: 10px;
-  width: 30px;
+.number {
+  width: 80px;
+  text-align: right;
+}
+.image {
+  max-width: 100%;
+  align-self: center;
+  border-radius: var(--radius);
 }
 </style>

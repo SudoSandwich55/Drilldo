@@ -1,65 +1,43 @@
 <script setup>
 import { useViewerStore } from '@/stores/viewer'
+import { t } from '@/i18n'
 
 const store = useViewerStore()
 store.showMobileMenu = false
 </script>
 
 <template>
-  <div class="about">
-    <div class="about-container">
-      <div class="text">
+  <div class="page">
+    <div class="card about">
+      <div class="stack">
         <h1>Drilldo</h1>
+        <p>{{ t('about.p1') }}</p>
         <p>
-          This is an experimental testing platform made by Brno University of Technology students
-          from the Faculty of Electrical Engineering and Communications.
-        </p>
-        <p>
-          Simply upload your questions in the format shown
-          <a href="https://github.com/VUT-FEKT-IBE/FEKT-tester/blob/main/questionTemplate.json"
-            >here</a
-          >
-          and test to your heart's content.
+          {{ t('about.p2a') }}
+          <a href="https://github.com/VUT-FEKT-IBE/FEKT-tester/blob/main/questionTemplate.json">{{
+            t('about.here')
+          }}</a>
+          {{ t('about.p2b') }}
         </p>
       </div>
-      <img class="icon" src="/icon.svg" />
+      <img class="icon" src="/icon.svg" alt="" />
     </div>
   </div>
 </template>
 
-<style>
+<style scoped>
 .about {
   display: flex;
-  flex-direction: column;
-  width: 100%;
   align-items: center;
+  gap: 24px;
 }
-.about-container {
-  width: 100%;
-  max-width: 600px;
-  gap: 20px;
+.icon {
+  width: 160px;
+  max-width: 40%;
 }
-img.icon {
-  width: 290px;
-  max-width: 100%;
-}
-.text {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  gap: 10px;
-}
-@media screen and (min-width: 768px) {
-  .about-container {
-    display: flex;
-    flex-direction: row;
-  }
-}
-@media screen and (max-width: 768px) {
-  .about-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+@media (max-width: 599px) {
+  .about {
+    flex-direction: column-reverse;
   }
 }
 </style>

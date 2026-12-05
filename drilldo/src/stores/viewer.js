@@ -11,6 +11,8 @@ export const useViewerStore = defineStore(
     const showMobileMenu = ref(false)
     const editQuestion = ref(null)
     const questions = ref([])
+    const locale = ref('cs')
+    const theme = ref('') // '' = follow system
     function getIndex() {
       return index
     }
@@ -35,6 +37,8 @@ export const useViewerStore = defineStore(
       showMobileMenu,
       editQuestion,
       questions,
+      locale,
+      theme,
       getIndex,
       next,
       previous,

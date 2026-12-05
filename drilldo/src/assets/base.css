@@ -1,69 +1,29 @@
+/* light-dark() picks a value by color-scheme: system by default, forced via data-theme */
 :root {
-  --white: #FAF9F9;
+  color-scheme: light dark;
 
-  --very-dark-blue: #011524;
-  --dark-blue: #012A4A;
-  --blue: #2A6F97;
-  --light-blue: #A9D6E5;
+  --bg: light-dark(#f5f7fa, #0f1722);
+  --surface: light-dark(#ffffff, #18222f);
+  --text: light-dark(#1b2330, #e6edf3);
+  --muted: light-dark(#5b6676, #9aa7b4);
+  --border: light-dark(#dde2e8, #2b3a4b);
 
-  --very-dark-red: #270102;
-  --dark-red: #660708;
-  --red: #e42646;
-  --light-red: #fca1b0;
+  --primary: light-dark(#2a6f97, #6cb4dc);
+  --primary-text: light-dark(#ffffff, #0b1a26);
+  --primary-soft: light-dark(#e4f0f7, #1c3547);
+  --success: light-dark(#2f855a, #5fbf8a);
+  --success-soft: light-dark(#e3f4ea, #17342a);
+  --danger: light-dark(#c53030, #f07178);
+  --danger-soft: light-dark(#fbe8e8, #3a1d23);
+  --on-color: light-dark(#ffffff, #0f1722);
 
-  --very-dark-green: #091b14;
-  --dark-green: #;
-  --green: #34815f;
-  --light-green: #D8F3DC;
-
-  --very-dark-violet: #271b47;
-  --dark-violet: #6247AA;
-  --violet: #B185DB;
-  --light-violet: #DEC9E9;
-
-  --light-background: var(--white);
-  --dark-background: var(--dark-blue);
+  --radius: 10px;
 }
-
-/* semantic color variables for this project */
-:root {
-  --color-background: var(--light-background);
-  --color-text: var(--dark-blue);
-
-  --button-background: var(--blue);
-  --button-text: var(--white);
-
-  --button-light-background: var(--light-blue);
-  --button-light-text: var(--dark-blue);
-
-  --button-correct-background: var(--green);
-  --button-correct-text: var(--white);
-
-  --button-incorrect-background: var(--red);
-  --button-incorrect-text: var(--white);
-
-  --slider-background: var(--dark-background);
-
-  --burger-fill: var(--color-text);
-  --menu-background: var(--dark-background);
-  --menu-text: var(--light-blue);
-
-  --burger-fill: var(--dark-background);
-  --burger-fill-open: var(--white);
-
-  --section-gap: 160px;
+:root[data-theme='light'] {
+  color-scheme: light;
 }
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-background: var(--dark-background);
-    --color-text: var(--white);
-    --slider-background: var(--very-dark-blue);
-    --burger-fill: var(--white);
-    --burger-fill-open: var(--dark-background);
-    --menu-background: var(--light-blue);
-    --menu-text: var(--dark-background);
-  }
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 *,
@@ -71,19 +31,27 @@
 *::after {
   box-sizing: border-box;
   margin: 0;
-  position: relative;
-  font-weight: normal;
 }
 
 body {
   min-height: 100vh;
-  background: var(--color-background);
-  color: var(--color-text);
-  transition: color 0.5s, background-color 0.5s;
-  line-height: 1.6;
-  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu,
-    Cantarell, 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
-  font-size: 15px;
+  background: var(--bg);
+  color: var(--text);
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+  line-height: 1.5;
+  font-family:
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    Ubuntu,
+    'Helvetica Neue',
+    sans-serif;
+  /* 16px keeps iOS from zooming into focused inputs */
+  font-size: 16px;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

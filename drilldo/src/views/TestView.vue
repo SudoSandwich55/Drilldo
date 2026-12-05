@@ -5,19 +5,21 @@ import { useViewerStore } from '@/stores/viewer'
 import { storeToRefs } from 'pinia'
 
 import QuestionModel from '../models/question'
+import AnswerModel from '../models/answer'
 import QuestionComponent from '../components/QuestionComponent.vue'
 import QuestionControlComponent from '../components/QuestionControlComponent.vue'
 import router from '../router/index'
+import { shuffle } from '@/utils'
+import { t } from '@/i18n'
 
 const questionRepo = useRepo(QuestionModel)
+const answerRepo = useRepo(AnswerModel)
 const store = useViewerStore()
 
 questionRepo.where('showResults', true).update({ showResults: false })
-questionRepo
-  .where('score', (value) => {
-    return value >= 1
-  })
-  .update({ score: 0 })
+// clear leftovers from a previous test, otherwise they skew the score
+questionRepo.where('score', (value) => value !== 0).update({ score: 0 })
+answerRepo.where('isSelected', true).update({ isSelected: false })
 questionRepo
   .where('maxScore', (value) => {
     return value >= 1
@@ -41,74 +43,43 @@ if (questionRepo.all().length === 0) {
 }
 
 function testSetup() {
-  const testQuestions = questionRepo.with('answers').get()
-  if (!weightedSorting.value) {
-    // eslint-disable-next-line no-unused-vars
-    testQuestions.sort((_a, _b) => {
-      return Math.random() > 0.5 ? 1 : -1
-    })
-  } else {
+  const testQuestions = shuffle(questionRepo.with('answers').get())
+  if (weightedSorting.value) {
+    // sort is stable, so ties keep the random order from the shuffle above
     testQuestions.sort((a, b) => {
-      if (
-        (a.numIncorrect + a.numCorrect === 0 && !(b.numIncorrect + b.numCorrect === 0)) ||
-        (!(a.numIncorrect + a.numCorrect === 0) && b.numIncorrect + b.numCorrect === 0)
-      ) {
+      const aTried = a.numIncorrect + a.numCorrect
+      const bTried = b.numIncorrect + b.numCorrect
+      if ((aTried === 0) !== (bTried === 0)) {
         // if one of the compared questions hasn't been tested yet it has a preference
-        return a.numIncorrect + a.numCorrect < b.numIncorrect + b.numCorrect ? -1 : 1
+        return aTried - bTried
       } else if (a.numIncorrect !== b.numIncorrect) {
         // more mistakes == more preference
-        return a.numIncorrect > b.numIncorrect ? -1 : 1
-      } else if (a.numCorrect !== b.numCorrect) {
-        // more correct tries == less preference
-        return a.numCorrect < b.numCorrect ? -1 : 1
-      } else {
-        // randomize the indecisive
-        return Math.random() > 0.5 ? 1 : -1
+        return b.numIncorrect - a.numIncorrect
       }
+      // more correct tries == less preference
+      return a.numCorrect - b.numCorrect
     })
   }
   // keep only the desired number of questions (from the start)
   if (questionNumber.value >= 0) {
     testQuestions.length = questionNumber.value
-    // eslint-disable-next-line no-unused-vars
-    testQuestions.sort((_a, _b) => {
-      return Math.random() > 0.5 ? 1 : -1
-    })
+    shuffle(testQuestions)
   }
 
   testQuestions.forEach(function (question) {
-    // eslint-disable-next-line no-unused-vars
-    question.answers.sort((_a, _b) => {
-      return Math.random() > 0.5 ? 1 : -1
-    })
+    shuffle(question.answers)
 
-    // keep only the desired number of answers in each question
-    if (maxAnswerNumber.value > 0 && maxAnswerNumber.value < question.answers.length) {
-      var tempAnswers = JSON.parse(JSON.stringify(question.answers))
-      if (question.answers.some((a) => a.correct)) {
-        tempAnswers.length = maxAnswerNumber.value
-
-        while (!tempAnswers.some((a) => a.correct)) {
-          tempAnswers = JSON.parse(JSON.stringify(question.answers))
-          // eslint-disable-next-line no-unused-vars
-          tempAnswers.sort((_a, _b) => {
-            return Math.random() > 0.5 ? 1 : -1
-          })
-          tempAnswers.length = maxAnswerNumber.value
-        }
-        question.answers = tempAnswers
-      } else {
-        tempAnswers.length = maxAnswerNumber.value
+    // keep only the desired number of answers, with at least one correct if the question has any
+    const max = maxAnswerNumber.value
+    if (max > 0 && max < question.answers.length) {
+      let tempAnswers = question.answers.slice(0, max)
+      while (question.answers.some((a) => a.correct) && !tempAnswers.some((a) => a.correct)) {
+        tempAnswers = shuffle([...question.answers]).slice(0, max)
       }
+      question.answers = tempAnswers
     }
 
-    question.maxScore = 0
-    question.answers.forEach(function (answer) {
-      if (answer.correct) {
-        question.maxScore++
-      }
-    })
-
+    question.maxScore = question.answers.filter((a) => a.correct).length
     questionRepo.where('id', question.id).update({ maxScore: question.maxScore })
   })
 
@@ -123,100 +94,55 @@ function validateQuestionNumber() {
   }
 }
 function validateAnswerNumber() {
-  if (questionNumber.value < 0) {
-    questionNumber.value = 0
+  if (maxAnswerNumber.value < 0) {
+    maxAnswerNumber.value = 0
   }
 }
 </script>
 
 <template>
-  <div class="view-container">
-    <div v-if="!testReady" class="test-selector">
-      <h1>Create your own test:</h1>
-      <div class="form">
-        <span>Select number of questions to test:</span>
+  <div v-if="!testReady" class="page">
+    <h1>{{ t('test.setupTitle') }}</h1>
+    <div class="card stack">
+      <label class="field">
+        <span>{{ t('test.numQuestions') }}</span>
         <input v-model="questionNumber" type="number" @input="validateQuestionNumber()" />
-      </div>
-      <div class="form">
-        <span> Select maximum number of answers to be shown per question (0 to show all) </span>
+      </label>
+      <label class="field">
+        <span>{{ t('test.maxAnswers') }}</span>
         <input v-model="maxAnswerNumber" type="number" @input="validateAnswerNumber()" />
-      </div>
-      <div class="form">
-        <span>
-          Do you want to use statistics to prefer questions where you make mistakes more often?
-        </span>
+      </label>
+      <label class="field">
+        <span>{{ t('test.weighted') }}</span>
         <input v-model="weightedSorting" type="checkbox" />
-      </div>
-      <button class="button" @click="testSetup()">
-        <span class="but-text">Start</span>
-      </button>
+      </label>
+      <button class="button" @click="testSetup()">{{ t('test.start') }}</button>
     </div>
-    <div v-else class="test">
-      <h1>Testing your knowledge</h1>
-      <div class="test-container">
-        <QuestionComponent
-          v-if="questions.length >= 1"
-          :key="questions[index].id"
-          :question="questions[index]" />
-        <QuestionControlComponent />
-      </div>
-    </div>
+  </div>
+  <div v-else class="page">
+    <h1>{{ t('test.title') }}</h1>
+    <QuestionComponent
+      v-if="questions.length >= 1"
+      :key="questions[index].id"
+      :question="questions[index]" />
+    <QuestionControlComponent />
   </div>
 </template>
 
 <style scoped>
-.view-container {
-  max-width: 600px;
-  width: 100%;
-  height: 100%;
+.field {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   justify-content: space-between;
-  gap: 30px;
+  gap: 16px;
+  cursor: pointer;
 }
-.test {
-  width: 100%;
-  max-width: 600px;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-}
-.test-container {
-  max-width: 600px;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 30px;
-}
-.test-selector {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.form {
-  display: flex;
-  flex-direction: row;
-  max-width: 500px;
-  justify-content: space-between;
-}
-.form input[type='number'] {
-  display: flex;
-  flex-direction: row;
-  margin: 10px;
-  width: 45px;
+.field input[type='number'] {
+  flex: none;
+  width: 80px;
   text-align: right;
-  background-color: var(--color-background);
-  color: var(--color-text);
-  border-radius: 5px;
-  padding: 5px 5px;
-  border: 1px solid var(--color-text);
 }
-.form input[type='checkbox'] {
-  display: flex;
-  flex-direction: row;
-  margin: 10px;
-  width: 30px;
+.field input[type='checkbox'] {
+  margin: 0 8px;
 }
 </style>

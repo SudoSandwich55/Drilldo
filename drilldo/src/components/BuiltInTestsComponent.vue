@@ -6,6 +6,7 @@ import UploadJsonComponent from '../components/UploadJsonComponent.vue'
 import DataFile from '../components/DataFile.vue'
 import QuestionModel from '../models/question'
 import AnswerModel from '../models/answer'
+import { t } from '@/i18n'
 
 const questionRepo = useRepo(QuestionModel)
 const answerRepo = useRepo(AnswerModel)
@@ -43,37 +44,12 @@ function getStats(stats) {
 </script>
 
 <template>
-  <div class="premade-tests">
-    <h3>Select from pre-made question sets:</h3>
-    <div class="data-buttons">
-      <DataFile name="FEKT Paragraf 4" filename="paragraf4.json" @data="fetchData" />
-    </div>
-    <div v-if="questionRepo.all().length > 0 && !store.statsLoaded" class="questions-loaded offset">
-      <h4>Optionally load test statistics that you downloaded earlier</h4>
-      <UploadJsonComponent button-text="Load statistics" @data="getStats" />
-    </div>
-  </div>
+  <section class="card stack">
+    <h2>{{ t('builtin.heading') }}</h2>
+    <DataFile name="FEKT Paragraf 4" filename="paragraf4.json" @data="fetchData" />
+    <template v-if="questionRepo.all().length > 0 && !store.statsLoaded">
+      <p class="muted">{{ t('stats.optional') }}</p>
+      <UploadJsonComponent :button-text="t('stats.loadButton')" @data="getStats" />
+    </template>
+  </section>
 </template>
-
-<style scoped>
-.premade-tests {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-}
-.offset {
-  padding-top: 10px;
-}
-h3 {
-  padding-bottom: 10px;
-}
-.button {
-  width: 100%;
-}
-.data-buttons {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  gap: 10px;
-}
-</style>

@@ -1,10 +1,10 @@
 <script setup>
+import { ref } from 'vue'
+import { t } from '@/i18n'
+
 const emit = defineEmits(['data'])
 const props = defineProps(['buttonText'])
-
-function chooseFiles() {
-  document.getElementById('fileUpload').click()
-}
+const fileInput = ref(null)
 
 function onFileUpload($event) {
   const file = $event.target.files[0]
@@ -12,10 +12,13 @@ function onFileUpload($event) {
   if (file) {
     reader.readAsText(file)
     reader.onload = () => {
-      // convert the JSON string to objects
-      const result = JSON.parse(reader.result)
-      // Emit the file with the new previewBase64 property on it
-
+      let result
+      try {
+        result = JSON.parse(reader.result)
+      } catch {
+        alert(t('load.invalid'))
+        return
+      }
       emit('data', result)
     }
     reader.onerror = (error) => {
@@ -26,16 +29,11 @@ function onFileUpload($event) {
 </script>
 
 <template>
-  <div>
-    <input id="fileUpload" type="file" hidden @change="onFileUpload($event)" />
-    <button class="file-upload button" @click="chooseFiles()">
-      <span class="but-text">{{ props.buttonText }}</span>
-    </button>
-  </div>
+  <input
+    ref="fileInput"
+    type="file"
+    accept=".json,application/json"
+    hidden
+    @change="onFileUpload($event)" />
+  <button class="button light" @click="fileInput.click()">{{ props.buttonText }}</button>
 </template>
-
-<style scoped>
-.button {
-  width: 100%;
-}
-</style>

@@ -4,6 +4,7 @@ import QuestionModel from '../models/question'
 import AnswerModel from '../models/answer'
 import { useRepo } from 'pinia-orm'
 import { useViewerStore } from '@/stores/viewer'
+import { t } from '@/i18n'
 
 const questionRepo = useRepo(QuestionModel)
 const answerRepo = useRepo(AnswerModel)
@@ -42,79 +43,38 @@ function getStats(stats) {
 </script>
 
 <template>
-  <div class="loader-container">
-    <h1>Uploading your test data</h1>
-    <div class="but-par">
-      <p v-if="questionRepo.all().length === 0">First you need to upload your questions:</p>
-      <UploadJsonComponent
-        v-if="questionRepo.all().length === 0"
-        button-text="Load Questions"
-        @data="getData" />
-    </div>
-    <div v-if="questionRepo.all().length >= 1" class="but-container">
-      <div v-if="!store.statsLoaded" class="but-par">
-        <p class="stats text">
-          (Optional) You can also upload statistics from a prior session to allow question shuffle
-          to prefer questions where you make mistakes.
-        </p>
-        <UploadJsonComponent button-text="Load statistics" @data="getStats" />
-      </div>
-    </div>
-    <div v-if="questionRepo.all().length >= 1" class="navigator">
-      <div class="but-par" :class="{ offset: !store.statsLoaded }">
-        <p class="explore text">Explore questions to revise your knowledge:</p>
-        <button class="explore button" @click="$router.push('/explore')">
-          <span class="but-text">Explore questions</span>
+  <div class="page">
+    <h1>{{ t('load.title') }}</h1>
+    <section v-if="questionRepo.all().length === 0" class="card stack">
+      <p>{{ t('load.first') }}</p>
+      <UploadJsonComponent :button-text="t('load.button')" @data="getData" />
+    </section>
+    <template v-else>
+      <section v-if="!store.statsLoaded" class="card stack">
+        <p class="muted">{{ t('load.statsText') }}</p>
+        <UploadJsonComponent :button-text="t('stats.loadButton')" @data="getStats" />
+      </section>
+      <section class="card stack">
+        <p class="muted">{{ t('home.exploreText') }}</p>
+        <button class="button" @click="$router.push('/explore')">
+          {{ t('home.exploreButton') }}
         </button>
-      </div>
-      <div class="but-par">
-        <p class="test text">Or you can start testing right away:</p>
-        <button class="test button" @click="$router.push('/test')">
-          <span class="but-text">Start testing</span>
+        <p class="muted">{{ t('home.testText') }}</p>
+        <button class="button" @click="$router.push('/test')">{{ t('home.testButton') }}</button>
+      </section>
+      <section class="card stack">
+        <p class="muted">{{ t('load.resetText') }}</p>
+        <button
+          class="button red"
+          @click="
+            () => {
+              questionRepo.flush()
+              answerRepo.flush()
+            }
+          ">
+          {{ t('load.resetButton') }}
         </button>
-      </div>
-    </div>
-    <div v-if="questionRepo.all().length >= 1" class="but-par offset">
-      <p class="reset text">If you want to clear all questions, click this button:</p>
-      <button
-        class="reset button"
-        @click="
-          () => {
-            questionRepo.flush()
-            answerRepo.flush()
-          }
-        ">
-        <span class="but-text">Reset questions</span>
-      </button>
-    </div>
+      </section>
+    </template>
   </div>
 </template>
-
-<style scoped>
-.loader-container {
-  display: flex;
-  flex-direction: column;
-}
-h1 {
-  margin-bottom: 20px;
-}
-
-.but-par div {
-  margin-top: 5px;
-}
-.button {
-  width: 100%;
-}
-
-.but-container {
-  display: flex;
-  flex-direction: column;
-  width: fit-content;
-  height: fit-content;
-  max-width: 500px;
-  gap: 10px;
-}
-.offset {
-  margin-top: 20px;
-}
-</style>
