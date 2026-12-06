@@ -6,7 +6,6 @@ export const useViewerStore = defineStore(
   () => {
     const index = ref(0)
     const viewMode = ref(false)
-    const editMode = ref(false)
     const statsLoaded = ref(false)
     const showMobileMenu = ref(false)
     const editQuestion = ref(null)
@@ -16,6 +15,9 @@ export const useViewerStore = defineStore(
     const uploadedSets = ref([]) // [{ source, lastUsed }], contents live in IndexedDB
     const locale = ref('cs')
     const theme = ref('') // '' = follow system
+    const exploreAsList = ref(true)
+    const flagged = ref([]) // ids of questions flagged in the current test
+    const evalAtEnd = ref(true) // test mode: evaluate the whole test at the end, or each question
     function getIndex() {
       return index
     }
@@ -35,7 +37,6 @@ export const useViewerStore = defineStore(
     return {
       index,
       viewMode,
-      editMode,
       statsLoaded,
       showMobileMenu,
       editQuestion,
@@ -45,6 +46,9 @@ export const useViewerStore = defineStore(
       uploadedSets,
       locale,
       theme,
+      evalAtEnd,
+      exploreAsList,
+      flagged,
       getIndex,
       next,
       previous,

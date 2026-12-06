@@ -6,6 +6,7 @@ import { useRepo } from 'pinia-orm'
 
 import QuestionModel from '../models/question'
 import AnswerModel from '../models/answer'
+import { t } from '@/i18n'
 
 const answerRepo = useRepo(AnswerModel)
 const questionRepo = useRepo(QuestionModel)
@@ -21,29 +22,12 @@ const state = computed(() => ({
   correct: showResults.value && answer.value.correct,
   incorrect:
     showResults.value && !viewMode.value && !answer.value.correct && answer.value.isSelected,
+  // a correct answer the user didn't pick, in a test
+  missed: showResults.value && !viewMode.value && answer.value.correct && !answer.value.isSelected,
 }))
 
 function toggleSelection() {
-  answerRepo.save({
-    id: props.answerId,
-    isSelected: !answerRepo.find(props.answerId).isSelected,
-  })
-
-  // counting the score
-  if (
-    (answerRepo.find(props.answerId).isSelected && answerRepo.find(props.answerId).correct) ||
-    (!answerRepo.find(props.answerId).isSelected && !answerRepo.find(props.answerId).correct)
-  ) {
-    questionRepo.save({
-      id: props.questionId,
-      score: Number(questionRepo.find(props.questionId).score) + 1,
-    })
-  } else {
-    questionRepo.save({
-      id: props.questionId,
-      score: Number(questionRepo.find(props.questionId).score) - 1,
-    })
-  }
+  answerRepo.save({ id: props.answerId, isSelected: !answer.value.isSelected })
 }
 </script>
 
@@ -57,7 +41,8 @@ function toggleSelection() {
     <span class="mark" aria-hidden="true">{{
       state.incorrect ? '✗' : state.selected || state.correct ? '✓' : ''
     }}</span>
-    <span>{{ answer.text }}</span>
+    <span class="text">{{ answer.text }}</span>
+    <span v-if="state.missed" class="missed-label">{{ t('answer.missed') }}</span>
   </button>
 </template>
 
@@ -125,6 +110,18 @@ function toggleSelection() {
 }
 .answer.selected {
   font-weight: 600;
+}
+.text {
+  flex: 1;
+}
+.answer.missed {
+  border-style: dashed;
+}
+.missed-label {
+  color: var(--success);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 @media (hover: hover) {

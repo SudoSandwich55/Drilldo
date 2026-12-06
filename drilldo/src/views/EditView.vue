@@ -18,7 +18,6 @@ questionRepo.where('showResults', false).update({ showResults: false })
 store.index = 0
 store.showMobileMenu = false
 store.viewMode = false
-store.editMode = true
 store.questions = questionRepo.with('answers').get()
 if (questionRepo.all().length === 0) {
   store.questions = [questionRepo.make()]

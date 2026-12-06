@@ -13,8 +13,6 @@ export default class QuestionModel extends Model {
       showResults: this.boolean(false),
       numCorrect: this.number(0),
       numIncorrect: this.number(0),
-      maxScore: this.number(0),
-      score: this.number(0),
     }
   }
   static piniaOptions = {

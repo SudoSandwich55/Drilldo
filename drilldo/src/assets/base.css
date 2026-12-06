@@ -15,6 +15,8 @@
   --success-soft: light-dark(#e3f4ea, #17342a);
   --danger: light-dark(#c53030, #f07178);
   --danger-soft: light-dark(#fbe8e8, #3a1d23);
+  --warning: light-dark(#b25e09, #f0a85a);
+  --warning-soft: light-dark(#fcefdc, #33230f);
   --on-color: light-dark(#ffffff, #0f1722);
 
   --radius: 10px;

@@ -60,7 +60,6 @@ export function loadSet(data, source) {
       number: item.number,
       question: item.question,
       image: item.image,
-      maxScore: item.answers.filter((a) => a.correct).length,
       answers: item.answers,
     })
   })

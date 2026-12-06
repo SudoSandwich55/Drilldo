@@ -96,7 +96,9 @@ a {
 
 /* inputs */
 input[type='text'],
-input[type='number'] {
+input[type='number'],
+input[type='search'],
+select {
   min-width: 0;
   min-height: 44px;
   padding: 8px 12px;

@@ -1,85 +1,53 @@
 <script setup>
-import { nextTick } from 'vue'
-import { useRepo } from 'pinia-orm'
-import { useViewerStore } from '@/stores/viewer'
+import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
-
-import QuestionModel from '../models/question'
-import { downloadString } from '@/utils'
-import { currentStats } from '@/questionSet'
+import { useViewerStore } from '@/stores/viewer'
+import { evaluate, isEvaluated } from '@/scoring'
 import { t } from '@/i18n'
 
-const MathJax = window.MathJax
-
-const questionRepo = useRepo(QuestionModel)
+// mode: none = editor (slider only), 'browse' = explore one by one, 'each' = evaluate per question,
+// 'end' = submit at the end, 'review' = browsing a finished test
+const props = defineProps(['mode'])
+const emit = defineEmits(['finish', 'results'])
 const store = useViewerStore()
+const { index, questions } = storeToRefs(store)
 
-const { index } = storeToRefs(store)
-const { viewMode } = storeToRefs(store)
-const { editMode } = storeToRefs(store)
-const { questions } = storeToRefs(store)
+const current = computed(() => questions.value[index.value])
+const isLast = computed(() => index.value === questions.value.length - 1)
+const currentEvaluated = computed(() => isEvaluated(current.value))
 
-async function showRes() {
-  const questionId = questions.value[index.value].id
-  questionRepo.save({
-    id: questionId,
-    showResults: true,
-  })
-  if (!viewMode.value) {
-    if (questionRepo.find(questionId).score === questionRepo.find(questionId).maxScore) {
-      questionRepo.save({
-        id: questionId,
-        numCorrect: Number(questionRepo.find(questionId).numCorrect) + 1,
-      })
-    } else {
-      questionRepo.save({
-        id: questionId,
-        numIncorrect: Number(questionRepo.find(questionId).numIncorrect) + 1,
-      })
-    }
-  }
-  await nextTick()
-  MathJax.typeset()
-}
-async function next() {
-  const questionId = questions.value[index.value].id
-  if (!questionRepo.find(questionId).showResults) {
-    showRes()
-  } else {
-    store.next()
-  }
-  await nextTick()
-  MathJax.typeset()
-}
-function previous() {
-  store.previous()
-}
-function downloadData() {
-  downloadString(JSON.stringify(currentStats(), null, 2), 'text/json', 'stats.json')
+function next() {
+  if (props.mode === 'each' && !currentEvaluated.value) evaluate(current.value, true)
+  else if (props.mode === 'each' && isLast.value) emit('finish')
+  else store.next()
 }
 </script>
 
 <template>
   <div class="question-control">
     <!-- arrows last, so they sit at the very bottom in every mode -->
-    <div v-if="!viewMode && !editMode" class="button-row">
+    <div v-if="mode && mode !== 'browse'" class="button-row">
       <!-- disabled rather than hidden, so the bar keeps its height -->
-      <button
-        class="button light"
-        :disabled="questionRepo.find(questions[index].id).showResults"
-        @click="showRes()">
-        {{ t('ctrl.results') }}
+      <template v-if="mode === 'each'">
+        <button class="button light" :disabled="currentEvaluated" @click="evaluate(current, true)">
+          {{ t('ctrl.results') }}
+        </button>
+        <button class="button light" @click="emit('finish')">{{ t('ctrl.finish') }}</button>
+      </template>
+      <button v-else-if="mode === 'end'" class="button light" @click="emit('finish')">
+        {{ t('ctrl.submit') }}
       </button>
-      <button class="button light" @click="downloadData()">
-        {{ t('ctrl.downloadStats') }}
+      <button v-else class="button light" @click="emit('results')">
+        {{ t('ctrl.backToResults') }}
       </button>
     </div>
     <div class="controls-container">
       <button
-        v-if="!editMode"
+        v-if="mode"
         class="button light"
+        :disabled="index === 0"
         :aria-label="t('ctrl.previous')"
-        @click="previous()">
+        @click="store.previous()">
         ‹ <span class="label">{{ t('ctrl.previous') }}</span>
       </button>
       <div class="slider-container">
@@ -90,11 +58,15 @@ function downloadData() {
           min="0"
           :max="questions.length - 1"
           step="1"
-          :aria-label="t('ctrl.position')"
-          :disabled="!store.viewMode && !store.editMode" />
-        <div class="slider-index muted">{{ 1 + Number(index) }} / {{ questions.length }}</div>
+          :aria-label="t('ctrl.position')" />
+        <div class="slider-index muted">{{ index + 1 }} / {{ questions.length }}</div>
       </div>
-      <button v-if="!editMode" class="button" :aria-label="t('ctrl.next')" @click="next()">
+      <button
+        v-if="mode"
+        class="button"
+        :disabled="mode !== 'each' && isLast"
+        :aria-label="t('ctrl.next')"
+        @click="next()">
         <span class="label">{{ t('ctrl.next') }}</span> ›
       </button>
     </div>

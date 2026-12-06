@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRepo } from 'pinia-orm'
 import { useViewerStore } from '@/stores/viewer'
 import { storeToRefs } from 'pinia'
@@ -8,43 +8,76 @@ import QuestionModel from '../models/question'
 import AnswerModel from '../models/answer'
 import QuestionComponent from '../components/QuestionComponent.vue'
 import QuestionControlComponent from '../components/QuestionControlComponent.vue'
+import QuestionGrid from '../components/QuestionGrid.vue'
+import TestResults from '../components/TestResults.vue'
 import SourceInfo from '../components/SourceInfo.vue'
 import router from '../router/index'
 import { shuffle } from '@/utils'
+import { answered, evaluate, formatPoints, grade, isEvaluated, points } from '@/scoring'
 import { t } from '@/i18n'
 
 const questionRepo = useRepo(QuestionModel)
 const answerRepo = useRepo(AnswerModel)
 const store = useViewerStore()
 
-questionRepo.where('showResults', true).update({ showResults: false })
-// clear leftovers from a previous test, otherwise they skew the score
-questionRepo.where('score', (value) => value !== 0).update({ score: 0 })
-answerRepo.where('isSelected', true).update({ isSelected: false })
-questionRepo
-  .where('maxScore', (value) => {
-    return value >= 1
-  })
-  .update({ maxScore: 0 })
-
 store.index = 0
 store.showMobileMenu = false
 store.viewMode = false
-store.editMode = false
 const { index } = storeToRefs(store)
 const { questions } = storeToRefs(store)
 
 const questionNumber = ref(questionRepo.all().length)
 const maxAnswerNumber = ref(4)
 const weightedSorting = ref(true)
-const testReady = ref(false)
+// 'setup' | 'run' | 'results'; a finished test is reviewed in 'run' with every question evaluated
+const phase = ref('setup')
+const finished = ref(false)
 
 if (questionRepo.all().length === 0) {
   router.push('/')
 }
 
+// clear leftovers from a previous test, otherwise they would count as answers
+function reset() {
+  questionRepo.where('showResults', true).update({ showResults: false })
+  answerRepo.where('isSelected', true).update({ isSelected: false })
+}
+reset()
+
+const current = computed(() => questions.value[index.value])
+const controlMode = computed(() => (finished.value ? 'review' : store.evalAtEnd ? 'end' : 'each'))
+const feedback = computed(() => {
+  if (!current.value || !isEvaluated(current.value)) return null
+  const p = points(current.value)
+  return { grade: grade(p), points: formatPoints(p, store.locale) }
+})
+
+// a fresh run over the given questions: shuffled order and answers, answer count trimmed
+function startRun(ids) {
+  reset()
+  const list = shuffle(questionRepo.with('answers').find(ids))
+  list.forEach(function (question) {
+    shuffle(question.answers)
+
+    // keep only the desired number of answers, with at least one correct if the question has any
+    const max = maxAnswerNumber.value
+    if (max > 0 && max < question.answers.length) {
+      let tempAnswers = question.answers.slice(0, max)
+      while (question.answers.some((a) => a.correct) && !tempAnswers.some((a) => a.correct)) {
+        tempAnswers = shuffle([...question.answers]).slice(0, max)
+      }
+      question.answers = tempAnswers
+    }
+  })
+  questions.value = list
+  store.flagged = []
+  index.value = 0
+  finished.value = false
+  phase.value = 'run'
+}
+
 function testSetup() {
-  const testQuestions = shuffle(questionRepo.with('answers').get())
+  const testQuestions = shuffle(questionRepo.all())
   if (weightedSorting.value) {
     // sort is stable, so ties keep the random order from the shuffle above
     testQuestions.sort((a, b) => {
@@ -61,32 +94,37 @@ function testSetup() {
       return a.numCorrect - b.numCorrect
     })
   }
-  // keep only the desired number of questions (from the start)
-  if (questionNumber.value >= 0) {
-    testQuestions.length = questionNumber.value
-    shuffle(testQuestions)
-  }
-
-  testQuestions.forEach(function (question) {
-    shuffle(question.answers)
-
-    // keep only the desired number of answers, with at least one correct if the question has any
-    const max = maxAnswerNumber.value
-    if (max > 0 && max < question.answers.length) {
-      let tempAnswers = question.answers.slice(0, max)
-      while (question.answers.some((a) => a.correct) && !tempAnswers.some((a) => a.correct)) {
-        tempAnswers = shuffle([...question.answers]).slice(0, max)
-      }
-      question.answers = tempAnswers
-    }
-
-    question.maxScore = question.answers.filter((a) => a.correct).length
-    questionRepo.where('id', question.id).update({ maxScore: question.maxScore })
-  })
-
-  questions.value = testQuestions
-  testReady.value = !testReady.value
+  // keep only the desired number of questions (from the start); empty input = all
+  startRun(testQuestions.slice(0, questionNumber.value || undefined).map((q) => q.id))
 }
+
+function finish() {
+  const pending = questions.value.filter((q) =>
+    store.evalAtEnd ? !answered(q) : !isEvaluated(q),
+  ).length
+  const notes = []
+  if (pending) notes.push(t('test.pending').replace('{n}', pending))
+  if (store.flagged.length) notes.push(t('test.flaggedCount').replace('{n}', store.flagged.length))
+  if (notes.length && !confirm([...notes, t('test.confirmFinish')].join('\n'))) return
+  questions.value.forEach((q) => evaluate(q, false))
+  finished.value = true
+  phase.value = 'results'
+}
+
+// like Moodle's "flag question": a reminder to come back to it
+const isFlagged = computed(() => store.flagged.includes(current.value?.id))
+function toggleFlag() {
+  const id = current.value.id
+  store.flagged = isFlagged.value ? store.flagged.filter((x) => x !== id) : [...store.flagged, id]
+}
+
+function review(i) {
+  index.value = i
+  phase.value = 'run'
+}
+const testedIds = () => questions.value.map((q) => q.id)
+const weakIds = () => questions.value.filter((q) => points(q) < 0.999).map((q) => q.id)
+
 function validateQuestionNumber() {
   if (questionNumber.value > questionRepo.all().length) {
     questionNumber.value = questionRepo.all().length
@@ -102,7 +140,7 @@ function validateAnswerNumber() {
 </script>
 
 <template>
-  <div v-if="!testReady" class="page">
+  <div v-if="phase === 'setup'" class="page">
     <div>
       <h1>{{ t('test.setupTitle') }}</h1>
       <SourceInfo />
@@ -120,19 +158,51 @@ function validateAnswerNumber() {
         <span>{{ t('test.weighted') }}</span>
         <input v-model="weightedSorting" type="checkbox" />
       </label>
+      <label class="field">
+        <span>{{ t('test.evalMode') }}</span>
+        <select v-model="store.evalAtEnd">
+          <option :value="true">{{ t('test.evalEnd') }}</option>
+          <option :value="false">{{ t('test.evalEach') }}</option>
+        </select>
+      </label>
       <button class="button" @click="testSetup()">{{ t('test.start') }}</button>
     </div>
   </div>
-  <div v-else class="page">
+
+  <div v-else-if="phase === 'run'" class="page">
     <div>
       <h1>{{ t('test.title') }}</h1>
       <SourceInfo />
     </div>
-    <QuestionComponent
-      v-if="questions.length >= 1"
-      :key="questions[index].id"
-      :question="questions[index]" />
-    <QuestionControlComponent />
+    <QuestionGrid />
+    <QuestionComponent v-if="current" :key="current.id" :question="current" :label="index + 1">
+      <button
+        class="flag"
+        :class="{ on: isFlagged }"
+        :aria-pressed="isFlagged"
+        @click="toggleFlag()">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 22V3h11l.5 2H21v11h-7.5l-.5-2H7v8z" />
+        </svg>
+        {{ isFlagged ? t('flag.remove') : t('flag.add') }}
+      </button>
+    </QuestionComponent>
+    <p v-if="feedback" class="feedback" :class="feedback.grade">
+      {{ t('feedback.' + feedback.grade) }} · {{ feedback.points }} / 1 {{ t('results.pts') }}
+    </p>
+    <QuestionControlComponent :mode="controlMode" @finish="finish()" @results="phase = 'results'" />
+  </div>
+
+  <div v-else class="page">
+    <div>
+      <h1>{{ t('results.title') }}</h1>
+      <SourceInfo />
+    </div>
+    <TestResults
+      @review="review"
+      @retry="startRun(testedIds())"
+      @weak="startRun(weakIds())"
+      @new="phase = 'setup'" />
   </div>
 </template>
 
@@ -148,6 +218,56 @@ function validateAnswerNumber() {
   flex: none;
   width: 80px;
   text-align: right;
+}
+.field select {
+  flex: none;
+}
+.flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.flag svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.flag.on {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.flag.on svg {
+  fill: currentColor;
+}
+.feedback {
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  font-weight: 600;
+}
+.feedback.full {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.feedback.part {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+.feedback.zero {
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 .field input[type='checkbox'] {
   margin: 0 8px;
