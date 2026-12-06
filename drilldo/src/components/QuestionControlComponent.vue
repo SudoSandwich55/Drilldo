@@ -84,7 +84,7 @@ function downloadData() {
       </button>
       <div class="slider-container">
         <input
-          v-model="store.index"
+          v-model.number="store.index"
           class="slider"
           type="range"
           min="0"
