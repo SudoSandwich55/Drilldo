@@ -38,16 +38,37 @@ const list = computed(() => {
   return q ? all.filter((_, i) => searchable[i].includes(q)) : all
 })
 
+// one-by-one position, remembered per set as the question number: ids change whenever a set is loaded again
+const saved = computed({
+  get: () => store.explorePos[store.source],
+  set: (number) => (store.explorePos = { ...store.explorePos, [store.source]: number }),
+})
+const savedIndex = () =>
+  Math.max(
+    0,
+    list.value.findIndex((q) => q.number === saved.value),
+  )
+const atStart = computed(() => !saved.value || saved.value === list.value[0]?.number)
+
 // one-by-one view pages through the search results with the shared controls
 const { questions, index } = storeToRefs(store)
 watch(
   list,
   (l) => {
     questions.value = l
-    index.value = 0
+    index.value = savedIndex()
   },
   { immediate: true },
 )
+watch(index, (i) => {
+  if (!store.exploreAsList && list.value[i]) saved.value = list.value[i].number
+})
+
+function fromStart() {
+  saved.value = list.value[0]?.number
+  index.value = 0
+  window.scrollTo(0, 0)
+}
 </script>
 
 <template>
@@ -67,6 +88,13 @@ watch(
           {{ t('explore.single') }}
         </button>
       </div>
+      <button
+        v-if="!store.exploreAsList"
+        class="button light"
+        :disabled="atStart"
+        @click="fromStart()">
+        {{ t('explore.fromStart') }}
+      </button>
     </div>
     <p class="muted" aria-live="polite">{{ t('explore.count') }} {{ list.length }}</p>
     <template v-if="store.exploreAsList">
