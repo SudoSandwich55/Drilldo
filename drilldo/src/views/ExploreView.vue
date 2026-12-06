@@ -7,7 +7,6 @@ import { useViewerStore } from '@/stores/viewer'
 import QuestionModel from '../models/question'
 import QuestionComponent from '../components/QuestionComponent.vue'
 import QuestionControlComponent from '../components/QuestionControlComponent.vue'
-import SourceInfo from '../components/SourceInfo.vue'
 import router from '../router/index'
 import { t } from '@/i18n'
 
@@ -53,10 +52,7 @@ watch(
 
 <template>
   <div class="page">
-    <div>
-      <h1>{{ t('explore.title') }}</h1>
-      <SourceInfo />
-    </div>
+    <h1>{{ t('explore.title') }}</h1>
     <div class="toolbar">
       <input
         v-model="query"

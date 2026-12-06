@@ -3,7 +3,6 @@ import { useRepo } from 'pinia-orm'
 import { useViewerStore } from '@/stores/viewer'
 
 import BuiltInTestsComponent from '../components/BuiltInTestsComponent.vue'
-import SourceInfo from '../components/SourceInfo.vue'
 import QuestionModel from '../models/question'
 import { t } from '@/i18n'
 
@@ -21,7 +20,6 @@ store.showMobileMenu = false
     </div>
     <BuiltInTestsComponent />
     <section v-if="questionRepo.all().length" class="card stack">
-      <SourceInfo />
       <p class="muted">{{ t('home.exploreText') }}</p>
       <button class="button" @click="$router.push('/explore')">
         {{ t('home.exploreButton') }}

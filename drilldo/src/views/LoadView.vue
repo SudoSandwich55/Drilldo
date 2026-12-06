@@ -1,6 +1,5 @@
 <script setup>
 import UploadJsonComponent from '../components/UploadJsonComponent.vue'
-import SourceInfo from '../components/SourceInfo.vue'
 import QuestionModel from '../models/question'
 import { useRepo } from 'pinia-orm'
 import { useViewerStore } from '@/stores/viewer'
@@ -15,10 +14,7 @@ store.showMobileMenu = false
 
 <template>
   <div class="page">
-    <div>
-      <h1>{{ t('load.title') }}</h1>
-      <SourceInfo />
-    </div>
+    <h1>{{ t('load.title') }}</h1>
     <section class="card stack">
       <p>{{ t('load.first') }}</p>
       <UploadJsonComponent :button-text="t('load.button')" @data="loadUpload" />

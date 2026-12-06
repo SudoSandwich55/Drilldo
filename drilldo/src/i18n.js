@@ -88,9 +88,6 @@ const messages = {
     'set.tooBig':
       'Sada „{new}“ je příliš velká na uložení. Lze ji používat, ale po přepnutí ji bude nutné nahrát znovu.',
     'set.missing': 'Sada „{name}“ už v prohlížeči není uložená. Nahrajte ji prosím znovu.',
-    'source.label': 'Načtená sada:',
-    'source.unknown': 'neznámý soubor',
-    'source.count': 'otázek:',
 
     'test.setupTitle': 'Nastavení testu',
     'test.numQuestions': 'Počet otázek',
@@ -216,9 +213,6 @@ const messages = {
     'set.tooBig':
       'The set "{new}" is too large to store. You can use it now, but after switching you will need to upload it again.',
     'set.missing': 'The set "{name}" is no longer stored in this browser. Please upload it again.',
-    'source.label': 'Loaded set:',
-    'source.unknown': 'unknown file',
-    'source.count': 'questions:',
 
     'test.setupTitle': 'Create your own test',
     'test.numQuestions': 'Number of questions',

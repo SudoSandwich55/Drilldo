@@ -10,7 +10,6 @@ import QuestionComponent from '../components/QuestionComponent.vue'
 import QuestionControlComponent from '../components/QuestionControlComponent.vue'
 import QuestionGrid from '../components/QuestionGrid.vue'
 import TestResults from '../components/TestResults.vue'
-import SourceInfo from '../components/SourceInfo.vue'
 import router from '../router/index'
 import { shuffle } from '@/utils'
 import { answered, evaluate, formatPoints, grade, isEvaluated, points } from '@/scoring'
@@ -141,10 +140,7 @@ function validateAnswerNumber() {
 
 <template>
   <div v-if="phase === 'setup'" class="page">
-    <div>
-      <h1>{{ t('test.setupTitle') }}</h1>
-      <SourceInfo />
-    </div>
+    <h1>{{ t('test.setupTitle') }}</h1>
     <div class="card stack">
       <label class="field">
         <span>{{ t('test.numQuestions') }}</span>
@@ -170,10 +166,7 @@ function validateAnswerNumber() {
   </div>
 
   <div v-else-if="phase === 'run'" class="page">
-    <div>
-      <h1>{{ t('test.title') }}</h1>
-      <SourceInfo />
-    </div>
+    <h1>{{ t('test.title') }}</h1>
     <QuestionGrid />
     <QuestionComponent v-if="current" :key="current.id" :question="current" :label="index + 1">
       <button
@@ -194,10 +187,7 @@ function validateAnswerNumber() {
   </div>
 
   <div v-else class="page">
-    <div>
-      <h1>{{ t('results.title') }}</h1>
-      <SourceInfo />
-    </div>
+    <h1>{{ t('results.title') }}</h1>
     <TestResults
       @review="review"
       @retry="startRun(testedIds())"

@@ -6,7 +6,6 @@ import { storeToRefs } from 'pinia'
 import QuestionModel from '../models/question'
 import ModifyQuestionComponent from '../components/ModifyQuestionComponent.vue'
 import QuestionControlComponent from '../components/QuestionControlComponent.vue'
-import SourceInfo from '../components/SourceInfo.vue'
 import { downloadString } from '@/utils'
 import { t } from '@/i18n'
 
@@ -65,7 +64,6 @@ function downloadQuestions() {
   <div class="page">
     <div>
       <h1>{{ t('edit.title') }}</h1>
-      <SourceInfo />
       <p class="muted">{{ t('edit.note') }}</p>
     </div>
     <ModifyQuestionComponent
