@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useViewerStore } from '@/stores/viewer'
 import { evaluate, isEvaluated } from '@/scoring'
@@ -21,6 +21,37 @@ function next() {
   else if (props.mode === 'each' && isLast.value) emit('finish')
   else store.next()
 }
+
+// keyboard: ↑/↓ move between answers (Space toggles the focused one, as on any button),
+// ←/→ = Previous/Next buttons, Enter = Next; one by one in explore Space = Next too
+function onKey(e) {
+  if (!props.mode || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return
+  const onAnswer = e.target.classList?.contains('answer')
+  // typing in a field or a focused button (grid, flag, …) keeps its own keys
+  if (!onAnswer && e.target !== document.body) return
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    const answers = [...document.querySelectorAll('.answer:not(:disabled)')]
+    if (!answers.length) return
+    e.preventDefault()
+    const down = e.key === 'ArrowDown'
+    const i = answers.indexOf(e.target)
+    // nothing focused yet: ↓ starts at the first answer, ↑ at the last
+    const to = i === -1 && !down ? answers.length - 1 : i + (down ? 1 : -1)
+    answers[Math.min(Math.max(to, 0), answers.length - 1)].focus()
+  } else if (e.key === 'ArrowLeft') {
+    e.preventDefault()
+    store.previous()
+  } else if (
+    e.key === 'ArrowRight' ||
+    e.key === 'Enter' ||
+    (e.key === ' ' && props.mode === 'browse')
+  ) {
+    e.preventDefault() // also stops Enter from toggling the focused answer
+    if (props.mode === 'each' || !isLast.value) next()
+  }
+}
+onMounted(() => window.addEventListener('keydown', onKey))
+onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 </script>
 
 <template>
