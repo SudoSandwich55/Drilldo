@@ -3,6 +3,7 @@ import { useRepo } from 'pinia-orm'
 import { useViewerStore } from '@/stores/viewer'
 
 import BuiltInTestsComponent from '../components/BuiltInTestsComponent.vue'
+import KeyboardShortcuts from '../components/KeyboardShortcuts.vue'
 import QuestionModel from '../models/question'
 import { t } from '@/i18n'
 
@@ -34,5 +35,6 @@ store.showMobileMenu = false
         {{ t('home.loadButton') }}
       </button>
     </section>
+    <KeyboardShortcuts />
   </div>
 </template>
