@@ -31,7 +31,9 @@ const norm = (s) =>
     .normalize('NFD')
     .replace(/\p{Diacritic}/gu, '')
     .toLowerCase()
-const searchable = all.map((q) => norm([q.question, ...q.answers.map((a) => a.text)].join(' ')))
+const searchable = all.map((q) =>
+  norm([q.question, q.explanation, ...q.answers.map((a) => a.text)].join(' ')),
+)
 const list = computed(() => {
   const q = norm(query.value.trim())
   return q ? all.filter((_, i) => searchable[i].includes(q)) : all

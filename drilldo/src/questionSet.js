@@ -60,6 +60,7 @@ export function loadSet(data, source) {
       number: item.number,
       question: item.question,
       image: item.image,
+      explanation: item.explanation,
       answers: item.answers,
     })
   })

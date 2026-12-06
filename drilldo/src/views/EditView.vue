@@ -52,6 +52,7 @@ function downloadQuestions() {
       number: item.number,
       question: item.question,
       image: item.image,
+      explanation: item.explanation,
       answers: item.answers,
     }
   })

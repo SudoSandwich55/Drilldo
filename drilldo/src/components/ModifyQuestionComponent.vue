@@ -104,6 +104,11 @@ function handleImageUpload(event) {
         :key="answer.id"
         :answer-id="answer.id" />
     </div>
+    <textarea
+      v-model="editQuestion.explanation"
+      rows="3"
+      :placeholder="t('q.explanationPlaceholder')"
+      :aria-label="t('q.explanation')" />
     <div class="button-row">
       <button class="button" @click="saveQuestion()">{{ t('q.save') }}</button>
       <button class="button green" @click="addAnswer()">{{ t('q.addAnswer') }}</button>

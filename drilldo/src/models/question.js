@@ -9,6 +9,7 @@ export default class QuestionModel extends Model {
       number: this.number(1),
       question: this.string(''),
       image: this.string(''),
+      explanation: this.string(''),
       answers: this.hasMany(AnswerModel, 'questionId'),
       showResults: this.boolean(false),
       numCorrect: this.number(0),

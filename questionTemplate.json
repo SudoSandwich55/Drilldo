@@ -16,7 +16,8 @@
         "text": "mn do 230V; nn do 24 kV; vn do 52 kV",
         "correct": false
       }
-    ]
+    ],
+    "explanation": "Nepovinné odůvodnění, zobrazí se po vyhodnocení otázky."
   },
   {
     "number": 2,
