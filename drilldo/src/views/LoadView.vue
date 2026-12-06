@@ -1,5 +1,6 @@
 <script setup>
 import UploadJsonComponent from '../components/UploadJsonComponent.vue'
+import SourceInfo from '../components/SourceInfo.vue'
 import QuestionModel from '../models/question'
 import AnswerModel from '../models/answer'
 import { useRepo } from 'pinia-orm'
@@ -12,7 +13,8 @@ const store = useViewerStore()
 
 store.showMobileMenu = false
 
-function getData(data) {
+function getData(data, source) {
+  store.source = source
   data.forEach(function (item) {
     let maxScore = 0
     item.answers.forEach(function (answer) {
@@ -44,7 +46,10 @@ function getStats(stats) {
 
 <template>
   <div class="page">
-    <h1>{{ t('load.title') }}</h1>
+    <div>
+      <h1>{{ t('load.title') }}</h1>
+      <SourceInfo />
+    </div>
     <section v-if="questionRepo.all().length === 0" class="card stack">
       <p>{{ t('load.first') }}</p>
       <UploadJsonComponent :button-text="t('load.button')" @data="getData" />
@@ -70,6 +75,7 @@ function getStats(stats) {
             () => {
               questionRepo.flush()
               answerRepo.flush()
+              store.source = ''
             }
           ">
           {{ t('load.resetButton') }}

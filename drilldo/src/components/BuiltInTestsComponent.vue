@@ -12,7 +12,8 @@ const questionRepo = useRepo(QuestionModel)
 const answerRepo = useRepo(AnswerModel)
 const store = useViewerStore()
 
-function fetchData(data) {
+function fetchData(data, source) {
+  store.source = source
   questionRepo.flush()
   answerRepo.flush()
   data.forEach(function (item) {

@@ -43,6 +43,10 @@ const messages = {
 
     'explore.title': 'Procházení otázek',
 
+    'source.label': 'Načtená sada:',
+    'source.unknown': 'neznámý soubor',
+    'source.count': 'otázek:',
+
     'test.setupTitle': 'Nastavení testu',
     'test.numQuestions': 'Počet otázek',
     'test.maxAnswers': 'Max. počet odpovědí u otázky (0 = všechny)',
@@ -119,6 +123,10 @@ const messages = {
     'load.resetButton': 'Reset questions',
 
     'explore.title': 'Explore questions',
+
+    'source.label': 'Loaded set:',
+    'source.unknown': 'unknown file',
+    'source.count': 'questions:',
 
     'test.setupTitle': 'Create your own test',
     'test.numQuestions': 'Number of questions',

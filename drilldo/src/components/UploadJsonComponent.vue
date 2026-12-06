@@ -19,7 +19,7 @@ function onFileUpload($event) {
         alert(t('load.invalid'))
         return
       }
-      emit('data', result)
+      emit('data', result, file.name)
     }
     reader.onerror = (error) => {
       console.log('Error ', error)

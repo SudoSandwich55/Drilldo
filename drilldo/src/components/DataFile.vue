@@ -8,7 +8,7 @@ function onTestSelect() {
       return response.json()
     })
     .then(function (json) {
-      emit('data', json)
+      emit('data', json, `${props.name} (${props.filename})`)
     })
     .catch(function (err) {
       console.log(`Error: ${err}`)

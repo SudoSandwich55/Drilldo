@@ -8,6 +8,7 @@ import QuestionModel from '../models/question'
 import AnswerModel from '../models/answer'
 import QuestionComponent from '../components/QuestionComponent.vue'
 import QuestionControlComponent from '../components/QuestionControlComponent.vue'
+import SourceInfo from '../components/SourceInfo.vue'
 import router from '../router/index'
 import { shuffle } from '@/utils'
 import { t } from '@/i18n'
@@ -102,7 +103,10 @@ function validateAnswerNumber() {
 
 <template>
   <div v-if="!testReady" class="page">
-    <h1>{{ t('test.setupTitle') }}</h1>
+    <div>
+      <h1>{{ t('test.setupTitle') }}</h1>
+      <SourceInfo />
+    </div>
     <div class="card stack">
       <label class="field">
         <span>{{ t('test.numQuestions') }}</span>
@@ -120,7 +124,10 @@ function validateAnswerNumber() {
     </div>
   </div>
   <div v-else class="page">
-    <h1>{{ t('test.title') }}</h1>
+    <div>
+      <h1>{{ t('test.title') }}</h1>
+      <SourceInfo />
+    </div>
     <QuestionComponent
       v-if="questions.length >= 1"
       :key="questions[index].id"

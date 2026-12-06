@@ -6,6 +6,7 @@ import { storeToRefs } from 'pinia'
 import QuestionModel from '../models/question'
 import QuestionComponent from '../components/QuestionComponent.vue'
 import QuestionControlComponent from '../components/QuestionControlComponent.vue'
+import SourceInfo from '../components/SourceInfo.vue'
 import router from '../router/index'
 import { t } from '@/i18n'
 
@@ -29,7 +30,10 @@ if (questionRepo.all().length === 0) {
 
 <template>
   <div class="page">
-    <h1>{{ t('explore.title') }}</h1>
+    <div>
+      <h1>{{ t('explore.title') }}</h1>
+      <SourceInfo />
+    </div>
     <QuestionComponent
       v-if="questions.length >= 1"
       :key="questions[index].id"
