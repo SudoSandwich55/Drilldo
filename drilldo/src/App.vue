@@ -33,6 +33,7 @@ watchEffect(() => {
   border-bottom: 1px solid var(--border);
 }
 main {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;

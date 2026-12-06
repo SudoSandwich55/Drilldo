@@ -9,6 +9,7 @@ export default defineConfig({
   plugins: [
     vue(),
     VitePWA({
+      registerType: 'autoUpdate',
       base: '/Drilldo/',
       manifest: {
         name: 'Drilldo',

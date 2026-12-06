@@ -6,6 +6,7 @@ import { storeToRefs } from 'pinia'
 
 import QuestionModel from '../models/question'
 import { downloadString } from '@/utils'
+import { currentStats } from '@/questionSet'
 import { t } from '@/i18n'
 
 const MathJax = window.MathJax
@@ -54,23 +55,25 @@ function previous() {
   store.previous()
 }
 function downloadData() {
-  let stats = JSON.parse(JSON.stringify(questionRepo.all()))
-
-  // keep only the statistics related attributes of the objects
-  stats.forEach(function (item, index) {
-    stats[index] = {
-      number: item.number,
-      numCorrect: item.numCorrect,
-      numIncorrect: item.numIncorrect,
-    }
-  })
-  stats = stats.sort((a, b) => a.number - b.number)
-  downloadString(JSON.stringify(stats, null, 2), 'text/json', 'stats.json')
+  downloadString(JSON.stringify(currentStats(), null, 2), 'text/json', 'stats.json')
 }
 </script>
 
 <template>
   <div class="question-control">
+    <!-- arrows last, so they sit at the very bottom in every mode -->
+    <div v-if="!viewMode && !editMode" class="button-row">
+      <!-- disabled rather than hidden, so the bar keeps its height -->
+      <button
+        class="button light"
+        :disabled="questionRepo.find(questions[index].id).showResults"
+        @click="showRes()">
+        {{ t('ctrl.results') }}
+      </button>
+      <button class="button light" @click="downloadData()">
+        {{ t('ctrl.downloadStats') }}
+      </button>
+    </div>
     <div class="controls-container">
       <button
         v-if="!editMode"
@@ -95,25 +98,15 @@ function downloadData() {
         <span class="label">{{ t('ctrl.next') }}</span> ›
       </button>
     </div>
-    <div v-if="!viewMode && !editMode" class="button-row">
-      <button
-        v-if="!questionRepo.find(questions[index].id).showResults"
-        class="button light"
-        @click="showRes()">
-        {{ t('ctrl.results') }}
-      </button>
-      <button class="button light" @click="downloadData()">
-        {{ t('ctrl.downloadStats') }}
-      </button>
-    </div>
   </div>
 </template>
 
 <style scoped>
-/* stays reachable at the bottom of the screen on long questions */
+/* rests at the bottom of the screen (margin-top: auto) and stays there on long questions (sticky) */
 .question-control {
   position: sticky;
   bottom: 0;
+  margin-top: auto;
   display: flex;
   flex-direction: column;
   gap: 8px;
