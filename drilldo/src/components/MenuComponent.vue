@@ -1,15 +1,41 @@
 <script setup>
-import { RouterLink } from 'vue-router'
+import { computed } from 'vue'
+import { RouterLink, useRouter } from 'vue-router'
 import { useRepo } from 'pinia-orm'
 import { storeToRefs } from 'pinia'
 
 import { useViewerStore } from '@/stores/viewer'
 import Question from '../models/question'
 import { t } from '@/i18n'
+import { builtinSets, loadBuiltin, loadUploaded } from '@/questionSet'
 
 const store = useViewerStore()
 const questionRepo = useRepo(Question)
 const { showMobileMenu } = storeToRefs(store)
+
+const router = useRouter()
+const uploaded = computed(() =>
+  store.uploadedSets.map((s) => s.source).sort((a, b) => a.localeCompare(b)),
+)
+// a set loaded but not kept (upload declined, or loaded before sets were kept) stays selectable
+const isUnlisted = computed(
+  () =>
+    store.source &&
+    !builtinSets.value.some((s) => s.source === store.source) &&
+    !uploaded.value.includes(store.source),
+)
+
+function switchSet(event) {
+  const value = event.target.value
+  event.target.value = store.source // keep showing the active set until the new one loads
+  if (value === '__upload') {
+    router.push('/load')
+  } else {
+    const set = builtinSets.value.find((s) => s.source === value)
+    if (set) loadBuiltin(set)
+    else if (uploaded.value.includes(value)) loadUploaded(value)
+  }
+}
 
 function toggleTheme() {
   const dark = store.theme
@@ -21,7 +47,9 @@ function toggleTheme() {
 
 <template>
   <nav class="nav">
-    <RouterLink to="/" class="brand"><img src="/icon.svg" alt="" />Drilldo</RouterLink>
+    <RouterLink to="/" class="brand"
+      ><img src="/icon.svg" alt="" /><span class="brand-name">Drilldo</span></RouterLink
+    >
 
     <ul class="nav-items" :class="{ open: showMobileMenu }">
       <li>
@@ -45,6 +73,20 @@ function toggleTheme() {
     </ul>
 
     <div class="nav-actions">
+      <select
+        class="set-select"
+        :value="store.source"
+        :title="t('set.label')"
+        :aria-label="t('set.label')"
+        @change="switchSet">
+        <option value="" disabled>{{ t('set.none') }}</option>
+        <option v-for="set in builtinSets" :key="set.file" :value="set.source">
+          {{ set.name }}
+        </option>
+        <option v-for="source in uploaded" :key="source" :value="source">{{ source }}</option>
+        <option v-if="isUnlisted" :value="store.source">{{ store.source }}</option>
+        <option value="__upload">{{ t('set.upload') }}</option>
+      </select>
       <button
         class="icon-button"
         :title="t('menu.language')"
@@ -147,6 +189,19 @@ function toggleTheme() {
   height: 18px;
   fill: currentColor;
 }
+.set-select {
+  max-width: 220px;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
 .burger {
   display: none;
 }
@@ -161,9 +216,17 @@ function toggleTheme() {
   }
 }
 
+@media (max-width: 479px) {
+  .brand-name {
+    display: none;
+  }
+}
 @media (max-width: 767px) {
   .burger {
     display: inline-flex;
+  }
+  .set-select {
+    max-width: 36vw;
   }
   .nav-items {
     display: none;

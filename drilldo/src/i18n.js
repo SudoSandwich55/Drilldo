@@ -33,7 +33,8 @@ const messages = {
     'stats.loadButton': 'Nahrát statistiky',
 
     'load.title': 'Nahrání otázek',
-    'load.first': 'Nejprve nahrajte soubor s otázkami:',
+    'load.first':
+      'Nahrajte soubor s otázkami. Uloží se mezi vaše sady a v menu nahoře mezi nimi můžete přepínat.',
     'load.button': 'Nahrát otázky',
     'load.invalid': 'Soubor není platný JSON.',
     'load.statsText':
@@ -43,6 +44,14 @@ const messages = {
 
     'explore.title': 'Procházení otázek',
 
+    'set.label': 'Sada otázek',
+    'set.none': 'Vyberte sadu',
+    'set.upload': 'Nahrát vlastní…',
+    'set.full':
+      'Sada „{new}“ se nevejde do úložiště. Pro uvolnění místa se smaže nejdéle nepoužitá sada „{old}“. Pokračovat?',
+    'set.tooBig':
+      'Sada „{new}“ je příliš velká na uložení. Lze ji používat, ale po přepnutí ji bude nutné nahrát znovu.',
+    'set.missing': 'Sada „{name}“ už v prohlížeči není uložená. Nahrajte ji prosím znovu.',
     'source.label': 'Načtená sada:',
     'source.unknown': 'neznámý soubor',
     'source.count': 'otázek:',
@@ -114,7 +123,8 @@ const messages = {
     'stats.loadButton': 'Load statistics',
 
     'load.title': 'Uploading your test data',
-    'load.first': 'First you need to upload your questions:',
+    'load.first':
+      'Upload a question file. It is added to your sets and you can switch between them in the menu at the top.',
     'load.button': 'Load questions',
     'load.invalid': 'The file is not valid JSON.',
     'load.statsText':
@@ -124,6 +134,14 @@ const messages = {
 
     'explore.title': 'Explore questions',
 
+    'set.label': 'Question set',
+    'set.none': 'Choose a set',
+    'set.upload': 'Upload your own…',
+    'set.full':
+      'The set "{new}" does not fit into storage. To free up space, the least recently used set "{old}" will be deleted. Continue?',
+    'set.tooBig':
+      'The set "{new}" is too large to store. You can use it now, but after switching you will need to upload it again.',
+    'set.missing': 'The set "{name}" is no longer stored in this browser. Please upload it again.',
     'source.label': 'Loaded set:',
     'source.unknown': 'unknown file',
     'source.count': 'questions:',

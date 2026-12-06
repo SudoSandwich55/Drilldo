@@ -20,7 +20,7 @@ watchEffect(() => {
     <MenuComponent />
   </header>
   <main>
-    <RouterView />
+    <RouterView :key="store.source" />
   </main>
 </template>
 

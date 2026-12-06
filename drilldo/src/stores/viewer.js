@@ -12,6 +12,8 @@ export const useViewerStore = defineStore(
     const editQuestion = ref(null)
     const questions = ref([])
     const source = ref('') // file the current question set came from
+    const savedStats = ref({}) // { [source]: stats } of sets not currently loaded
+    const uploadedSets = ref([]) // [{ source, lastUsed }], contents live in IndexedDB
     const locale = ref('cs')
     const theme = ref('') // '' = follow system
     function getIndex() {
@@ -39,6 +41,8 @@ export const useViewerStore = defineStore(
       editQuestion,
       questions,
       source,
+      savedStats,
+      uploadedSets,
       locale,
       theme,
       getIndex,
