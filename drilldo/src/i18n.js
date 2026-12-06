@@ -126,6 +126,24 @@ const messages = {
     'about.p2a': 'Stačí nahrát vlastní otázky ve formátu popsaném',
     'about.here': 'zde',
     'about.p2b': 'a procvičovat podle libosti.',
+    'keys.title': 'Klávesové zkratky',
+    'keys.key': 'Klávesa',
+    'keys.action': 'Akce',
+    'keys.test': 'Test',
+    'keys.testRows': [
+      ['↑ / ↓', 'Přesun mezi odpověďmi'],
+      ['Mezerník', 'Zaškrtnout / odškrtnout zvýrazněnou odpověď'],
+      ['← / →', 'Tlačítko Předchozí / Další'],
+      ['Enter', 'Vyhodnocení po každé otázce: vyhodnotit otázku, dalším Enterem další otázka'],
+      ['Enter', 'Vyhodnocení na konci testu: další otázka (odpovědi zůstanou uložené)'],
+    ],
+    'keys.explore': 'Procházení po jedné',
+    'keys.exploreRows': [
+      ['← / →', 'Předchozí / další otázka'],
+      ['Enter nebo Mezerník', 'Další otázka'],
+    ],
+    'keys.note':
+      'Při psaní do pole (např. hledání) zkratky nefungují. Když má fokus tlačítko, například po kliknutí, Enter a mezerník stisknou to tlačítko.',
   },
   en: {
     'nav.home': 'Home',
@@ -252,6 +270,24 @@ const messages = {
     'about.p2a': 'Simply upload your questions in the format shown',
     'about.here': 'here',
     'about.p2b': "and test to your heart's content.",
+    'keys.title': 'Keyboard shortcuts',
+    'keys.key': 'Key',
+    'keys.action': 'Action',
+    'keys.test': 'Test',
+    'keys.testRows': [
+      ['↑ / ↓', 'Move between the answers'],
+      ['Space', 'Select / deselect the highlighted answer'],
+      ['← / →', 'Previous / Next button'],
+      ['Enter', 'Evaluated after each question: evaluate it, press again for the next one'],
+      ['Enter', 'Evaluated at the end: next question (your answers are kept)'],
+    ],
+    'keys.explore': 'Explore one by one',
+    'keys.exploreRows': [
+      ['← / →', 'Previous / next question'],
+      ['Enter or Space', 'Next question'],
+    ],
+    'keys.note':
+      'Shortcuts are off while you type in a field (e.g. search). When a button has focus, for example after clicking it, Enter and Space press that button instead.',
   },
 }
 
