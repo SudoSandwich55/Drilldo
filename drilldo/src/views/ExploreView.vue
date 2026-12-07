@@ -22,7 +22,10 @@ if (questionRepo.all().length === 0) {
   router.push('/')
 }
 
-const all = questionRepo.with('answers').orderBy('number').get()
+const all = questionRepo
+  .with('answers', (q) => q.orderBy('order'))
+  .orderBy('number')
+  .get()
 const query = ref('')
 // case and diacritics insensitive, so "uzemneni" finds "uzemnění"
 const norm = (s) =>

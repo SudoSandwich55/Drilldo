@@ -17,7 +17,7 @@ questionRepo.where('showResults', false).update({ showResults: false })
 store.index = 0
 store.showMobileMenu = false
 store.viewMode = false
-store.questions = questionRepo.with('answers').get()
+store.questions = questionRepo.with('answers', (q) => q.orderBy('order')).get()
 if (questionRepo.all().length === 0) {
   store.questions = [questionRepo.make()]
 }
@@ -37,21 +37,26 @@ function deleteQuestion() {
   }
 }
 function downloadQuestions() {
-  let questions = JSON.parse(JSON.stringify(questionRepo.with('answers').get()))
+  let questions = JSON.parse(
+    JSON.stringify(questionRepo.with('answers', (q) => q.orderBy('order')).get()),
+  )
 
   // keep only the attributes required
   questions.forEach(function (item, index) {
     item.answers.forEach(function (answer, index) {
-      item.answers[index] = {
-        text: answer.text,
-        correct: answer.correct,
-      }
+      // order questions: the list order is the answer, "correct" doesn't apply
+      item.answers[index] =
+        item.type === 'order'
+          ? { text: answer.text }
+          : { text: answer.text, correct: answer.correct }
     })
     questions[index] = {
       number: item.number,
       question: item.question,
       image: item.image,
       explanation: item.explanation,
+      type: item.type,
+      ...(item.type === 'order' && { grading: item.grading }),
       answers: item.answers,
     }
   })

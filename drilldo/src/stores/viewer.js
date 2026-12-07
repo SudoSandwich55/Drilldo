@@ -18,6 +18,7 @@ export const useViewerStore = defineStore(
     const exploreAsList = ref(true)
     const explorePos = ref({}) // { [source]: question number } where browsing stopped
     const flagged = ref([]) // ids of questions flagged in the current test
+    const reordered = ref([]) // ids of order questions the user rearranged in the current test
     const evalAtEnd = ref(true) // test mode: evaluate the whole test at the end, or each question
     function getIndex() {
       return index
@@ -51,6 +52,7 @@ export const useViewerStore = defineStore(
       exploreAsList,
       explorePos,
       flagged,
+      reordered,
       getIndex,
       next,
       previous,

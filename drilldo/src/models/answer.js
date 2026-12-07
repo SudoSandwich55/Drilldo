@@ -8,6 +8,7 @@ export default class AnswerModel extends Model {
       questionId: this.attr(null),
       text: this.string(''),
       correct: this.boolean(false),
+      order: this.number(0), // position in the correct order (order questions), file order otherwise
       isSelected: this.boolean(false),
     }
   }

@@ -6,6 +6,52 @@ Simply upload your questions in the format shown [here](https://github.com/SudoS
 
 This application leverages the Browser's Local Storage to enable data persistence across sessions, which means that question sets will be saved across refreshes but no data is sent anywhere, it's purely localized.
 
+## Question format
+
+A question set is a JSON file with a list of questions. [questionTemplate.json](questionTemplate.json) shows every option below.
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `number` | yes | Number of the question, unique within the set |
+| `question` | yes | Question text. TeX works between `\\(` and `\\)` (backslashes are doubled in JSON) |
+| `answers` | yes | List of answers: `{ "text": "…", "correct": true }` |
+| `type` | no | `multi` (default), `single` or `order` |
+| `grading` | no | How an `order` question is scored, default `absolute` (see below) |
+| `explanation` | no | Explanation shown together with the correct answers |
+| `image` | no | Image as a data URL, the editor fills it in |
+
+### Question types
+
+| `type` | In a test | Points |
+| --- | --- | --- |
+| `multi` | Select any number of answers | Like Moodle: each selected correct answer +1/k, each selected wrong one −1/k (k = number of correct answers), between 0 and 1 |
+| `single` | Selecting an answer clears the previous one | 1 for the correct answer, otherwise 0 |
+| `order` | Put the items in order with ▲▼ or <kbd>Alt</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> | By `grading` |
+
+For `order`, list the answers **in the correct order** and leave out `correct`. The test shuffles them and never shows them already in the correct order. The "maximum number of answers" setting doesn't apply to `order`, every step is kept.
+
+### Grading of `order` questions
+
+The same grading types as Moodle's Ordering question. n = number of items.
+
+| `grading` | Moodle name | Score |
+| --- | --- | --- |
+| `absolute` (default) | Absolute position | items in the correct position / n |
+| `allOrNothing` | All or nothing | 1 only for the completely correct order |
+| `relativeToCorrect` | Relative to correct position | each item scores (n − 1) − its distance from the correct position, total / n·(n − 1) |
+| `nextExcludeLast` | Relative to the next item (excluding last) | items directly followed by their correct next item / (n − 1) |
+| `nextIncludeLast` | Relative to the next item (including last) | as above, and the last item scores when it is last / n |
+| `previousAndNext` | Relative to both the previous and next items | correct direct neighbours on both sides (first and last item: correct when at the edge) / 2n |
+| `allPreviousAndNext` | Relative to ALL the previous and next items | items correctly before and after each item / n·(n − 1) |
+| `longestOrdered` | Longest ordered subset | length of the longest subsequence in the correct order, not necessarily adjacent, at least 2 items / n |
+| `longestContiguous` | Longest contiguous subset | the same, but the items must be adjacent / n |
+
+Example: the order 2, 1, 3, 4 (first two swapped) scores 0.5 with `absolute`, 0 with `allOrNothing` and 0.75 with `longestOrdered`.
+
+### Mistakes in the file
+
+Sets are usually written by hand, so loading is forgiving. An unknown `type` or `grading`, a missing `number` or `answers`, or `"correct": "true"` written as text is replaced by the default value, and the app lists every replacement after loading. A file that is not a list of questions is not loaded at all and the current set stays.
+
 ## Keyboard shortcuts
 
 | Where | Key | Action |
@@ -13,6 +59,7 @@ This application leverages the Browser's Local Storage to enable data persistenc
 | Test | <kbd>↑</kbd> / <kbd>↓</kbd> | Move between the answers |
 | Test | <kbd>Space</kbd> | Select / deselect the highlighted answer |
 | Test, Explore one by one | <kbd>←</kbd> / <kbd>→</kbd> | Previous / Next button |
+| Test, ordering question | <kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>Alt</kbd>+<kbd>↓</kbd> | Move the highlighted item up / down |
 | Test, evaluated after each question | <kbd>Enter</kbd> | Evaluate the question, press again for the next one |
 | Test, evaluated at the end | <kbd>Enter</kbd> | Next question (your answers are kept) |
 | Explore, one by one | <kbd>Enter</kbd> or <kbd>Space</kbd> | Next question |

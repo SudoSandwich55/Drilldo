@@ -58,6 +58,14 @@ function startRun(ids) {
   list.forEach(function (question) {
     shuffle(question.answers)
 
+    if (question.type === 'order') {
+      // a shuffle that happens to be the correct order would give the point away
+      while (question.answers.length > 1 && question.answers.every((a, i) => a.order === i)) {
+        shuffle(question.answers)
+      }
+      return // every step of an order question is needed, so no trimming
+    }
+
     // keep only the desired number of answers, with at least one correct if the question has any
     const max = maxAnswerNumber.value
     if (max > 0 && max < question.answers.length) {
@@ -70,6 +78,7 @@ function startRun(ids) {
   })
   questions.value = list
   store.flagged = []
+  store.reordered = []
   index.value = 0
   finished.value = false
   phase.value = 'run'

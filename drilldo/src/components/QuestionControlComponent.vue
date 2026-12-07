@@ -22,7 +22,8 @@ function next() {
   else store.next()
 }
 
-// keyboard: ↑/↓ move between answers (Space toggles the focused one, as on any button),
+// keyboard: ↑/↓ move between answers (Space toggles the focused one, as on any button;
+// Alt+↑/↓ moves an item of an order question, see OrderComponent),
 // ←/→ = Previous/Next buttons, Enter = Next; one by one in explore Space = Next too
 function onKey(e) {
   if (!props.mode || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return
@@ -30,7 +31,7 @@ function onKey(e) {
   // typing in a field or a focused button (grid, flag, …) keeps its own keys
   if (!onAnswer && e.target !== document.body) return
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-    const answers = [...document.querySelectorAll('.answer:not(:disabled)')]
+    const answers = [...document.querySelectorAll(".answer:not(:disabled, [aria-disabled='true'])")]
     if (!answers.length) return
     e.preventDefault()
     const down = e.key === 'ArrowDown'

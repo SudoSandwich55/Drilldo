@@ -9,6 +9,7 @@ import { t } from '@/i18n'
 import ModifyAnswerComponent from './ModifyAnswerComponent.vue'
 import QuestionModel from '../models/question'
 import AnswerModel from '../models/answer'
+import { TYPES, GRADINGS } from '@/questionSet'
 
 const questionRepo = useRepo(QuestionModel)
 const answerRepo = useRepo(AnswerModel)
@@ -44,6 +45,8 @@ function addAnswer() {
 }
 function saveQuestion() {
   validateQuestionNumber()
+  // the editor's list order is the file order, and the correct order for order questions
+  editQuestion.value.answers.forEach((a, i) => (a.order = i))
   answerRepo.where('questionId', props.questionId).delete()
   questionRepo.save(editQuestion.value)
 }
@@ -85,6 +88,21 @@ function handleImageUpload(event) {
         name="title"
         :placeholder="t('q.titlePlaceholder')" />
     </div>
+    <div class="type-row">
+      <label>
+        <span>{{ t('q.type') }}</span>
+        <select v-model="editQuestion.type">
+          <option v-for="type in TYPES" :key="type" :value="type">{{ t('type.' + type) }}</option>
+        </select>
+      </label>
+      <label v-if="editQuestion.type === 'order'">
+        <span>{{ t('q.grading') }}</span>
+        <select v-model="editQuestion.grading">
+          <option v-for="g in GRADINGS" :key="g" :value="g">{{ t('grading.' + g) }}</option>
+        </select>
+      </label>
+    </div>
+    <p v-if="editQuestion.type === 'order'" class="muted">{{ t('q.orderHint') }}</p>
     <div class="button-row">
       <input
         ref="fileInput"
@@ -117,6 +135,20 @@ function handleImageUpload(event) {
 </template>
 
 <style scoped>
+.type-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.type-row label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 200px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
 .question-title {
   display: flex;
   gap: 8px;

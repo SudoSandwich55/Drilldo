@@ -129,3 +129,90 @@ input[type='checkbox'] {
     border-color: var(--primary);
   }
 }
+
+/* answers in a question (AnswerComponent, OrderComponent) */
+.answer {
+  --c: var(--primary);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+.answer:disabled,
+.answer[aria-disabled='true'] {
+  cursor: default;
+}
+.answer .mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+}
+.answer.single .mark {
+  border-radius: 50%;
+}
+.answer.correct {
+  --c: var(--success);
+  background: var(--success-soft);
+}
+.answer.incorrect {
+  --c: var(--danger);
+  background: var(--danger-soft);
+}
+.answer.selected:not(.correct, .incorrect) {
+  background: var(--primary-soft);
+}
+.answer.selected,
+.answer.correct,
+.answer.incorrect {
+  border-color: var(--c);
+}
+.answer.correct .mark,
+.answer.incorrect .mark {
+  border-color: var(--c);
+  color: var(--c);
+}
+.answer.selected .mark {
+  background: var(--c);
+  border-color: var(--c);
+  color: var(--on-color);
+}
+.answer.selected {
+  font-weight: 600;
+}
+.answer .text {
+  flex: 1;
+}
+.answer.missed {
+  border-style: dashed;
+}
+.answer .missed-label {
+  color: var(--success);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .answer:not(:disabled, [aria-disabled='true']):hover {
+    border-color: var(--primary);
+  }
+}

@@ -1,6 +1,7 @@
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import AnswerComponent from './AnswerComponent.vue'
+import OrderComponent from './OrderComponent.vue'
 import { isEvaluated } from '@/scoring'
 import { t } from '@/i18n'
 
@@ -30,12 +31,14 @@ watch(showExplanation, () => nextTick(typeset))
       class="question-image"
       :src="props.question.image"
       alt="" />
-    <div class="answers">
+    <OrderComponent v-if="props.question.type === 'order'" :question="props.question" />
+    <div v-else class="answers">
       <AnswerComponent
         v-for="answer in props.question.answers"
         :key="answer.id"
         :question-id="props.question.id"
-        :answer-id="answer.id" />
+        :answer-id="answer.id"
+        :type="props.question.type" />
     </div>
     <p v-if="showExplanation" class="explanation">
       <strong>{{ t('q.explanation') }}:</strong> {{ props.question.explanation }}

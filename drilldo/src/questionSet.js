@@ -24,6 +24,7 @@ export function currentStats() {
 }
 
 export function applyStats(stats) {
+  if (!Array.isArray(stats)) return alert(t('set.notList'))
   const questionRepo = useRepo(QuestionModel)
   if (stats.length != questionRepo.all().length) {
     console.error("Error loading stats: Number of questions doesn't match")
@@ -50,30 +51,101 @@ function flush() {
   useRepo(AnswerModel).flush()
 }
 
-export function loadSet(data, source) {
-  const store = useViewerStore()
-  const questionRepo = useRepo(QuestionModel)
-  rememberStats()
-  flush()
-  data.forEach(function (item) {
-    questionRepo.save({
-      number: item.number,
-      question: item.question,
-      image: item.image,
-      explanation: item.explanation,
-      answers: item.answers,
+export const TYPES = ['multi', 'single', 'order']
+// Moodle's ordering grading types (qtype_ordering), the first one is Moodle's default
+export const GRADINGS = [
+  'absolute',
+  'allOrNothing',
+  'relativeToCorrect',
+  'nextExcludeLast',
+  'nextIncludeLast',
+  'previousAndNext',
+  'allPreviousAndNext',
+  'longestOrdered',
+  'longestContiguous',
+]
+
+// sets are hand-written JSON: fall back to defaults on typos and report them as [i18n key, values]
+export function normalize(data) {
+  const warnings = []
+  const questions = []
+  data.forEach((item, i) => {
+    if (!item || typeof item !== 'object') return warnings.push(['warn.item', { i: i + 1 }])
+    const number = Number.isFinite(item.number) ? item.number : i + 1
+    if (number !== item.number) warnings.push(['warn.number', { i: i + 1, n: number }])
+    const n = number
+    let type = item.type ?? 'multi'
+    if (!TYPES.includes(type)) {
+      warnings.push(['warn.type', { n, v: type }])
+      type = 'multi'
+    }
+    let grading = item.grading ?? 'absolute'
+    if (!GRADINGS.includes(grading)) {
+      warnings.push(['warn.grading', { n, v: grading }])
+      grading = 'absolute'
+    }
+    if (!Array.isArray(item.answers)) warnings.push(['warn.answers', { n }])
+    const raw = Array.isArray(item.answers) ? item.answers : []
+    if (
+      type !== 'order' &&
+      raw.some((a) => a?.correct !== undefined && typeof a.correct !== 'boolean')
+    ) {
+      warnings.push(['warn.correct', { n }])
+    }
+    const answers = raw.map((a, order) => ({
+      text: String(a?.text ?? ''),
+      correct: a?.correct === true,
+      order,
+    }))
+    const k = answers.filter((a) => a.correct).length
+    if (type === 'single' && k !== 1) warnings.push(['warn.single', { n, k }])
+    questions.push({
+      number,
+      question: String(item.question ?? ''),
+      image: typeof item.image === 'string' ? item.image : '',
+      explanation: typeof item.explanation === 'string' ? item.explanation : '',
+      type,
+      grading,
+      answers,
     })
   })
+  return { questions, warnings }
+}
+
+function report(warnings) {
+  if (!warnings?.length) return
+  const lines = warnings
+    .slice(0, 10)
+    .map(([key, vars]) =>
+      Object.entries(vars).reduce((s, [k, v]) => s.replace(`{${k}}`, v), t(key)),
+    )
+  if (warnings.length > 10) lines.push(t('warn.more').replace('{n}', warnings.length - 10))
+  alert([t('set.warnings'), ...lines].join('\n'))
+}
+
+// returns the warnings, or null when the data isn't a question set at all (current set is kept)
+export function loadSet(data, source) {
+  if (!Array.isArray(data)) {
+    alert(t('set.notList'))
+    return null
+  }
+  const store = useViewerStore()
+  const questionRepo = useRepo(QuestionModel)
+  const { questions, warnings } = normalize(data)
+  rememberStats()
+  flush()
+  questions.forEach((q) => questionRepo.save(q))
   store.source = source
   store.statsLoaded = false
   const saved = store.savedStats[source]
   if (saved) applyStats(saved)
+  return warnings
 }
 
 export function loadBuiltin(set) {
   return fetch(dataUrl + set.file)
     .then((response) => response.json())
-    .then((data) => loadSet(data, set.source))
+    .then((data) => report(loadSet(data, set.source)))
     .catch((err) => console.log(`Error: ${err}`))
 }
 
@@ -142,7 +214,9 @@ async function keepUploaded(data, source) {
 }
 
 export async function loadUpload(data, source) {
-  loadSet(data, source)
+  const warnings = loadSet(data, source)
+  if (!warnings) return
+  report(warnings)
   try {
     await keepUploaded(data, source)
   } catch (e) {
@@ -164,4 +238,35 @@ export async function loadUploaded(source) {
   } catch (e) {
     console.log(`Error: ${e}`)
   }
+}
+
+if (import.meta.env?.DEV) {
+  const { questions: q, warnings: w } = normalize([
+    { number: 1, question: 'ok', answers: [{ text: 'a', correct: true }] },
+    { number: 2, type: 'sinlge', grading: 'nope', answers: [{ text: 'a', correct: 'true' }] },
+    { question: 'no number, no answers' },
+    'junk',
+    {
+      number: 5,
+      type: 'order',
+      grading: 'longestOrdered',
+      answers: [{ text: 'x' }, { text: 'y' }],
+    },
+  ])
+  const keys = w.map(([key]) => key).join()
+  console.assert(q.length === 4, 'normalize: junk item skipped')
+  console.assert(
+    q[1].type === 'multi' && q[1].grading === 'absolute',
+    'normalize: defaults on typos',
+  )
+  console.assert(q[1].answers[0].correct === false, 'normalize: "true" string is not true')
+  console.assert(
+    q[2].number === 3 && q[2].answers.length === 0,
+    'normalize: number and answers fallback',
+  )
+  console.assert(q[3].answers.map((a) => a.order).join() === '0,1', 'normalize: order from file')
+  console.assert(
+    keys === 'warn.type,warn.grading,warn.correct,warn.number,warn.answers,warn.item',
+    'normalize: warnings ' + keys,
+  )
 }

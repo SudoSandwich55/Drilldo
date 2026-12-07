@@ -3,6 +3,7 @@
     "number": 1,
     "question": "Rozdělení EZ podle napětí mezi vodiči v uzemněné střídavé soustavě je:",
     "image": "",
+    "type": "single",
     "answers": [
       {
         "text": "mn do 25 V; nn do 500 V; vn do 52 kV",
@@ -23,6 +24,7 @@
     "number": 2,
     "question": "Vyberte pravdivá tvrzení o čtverečníku",
     "image": "",
+    "type": "multi",
     "answers": [
       {
         "text": "Mezislovní mezery mají v průměru velikost třetiny čtverečníku",
@@ -50,16 +52,18 @@
     "number": 3,
     "question": "\\((a + b) ^ 2\\) equals:",
     "image": "",
+    "type": "single",
     "answers": [
       {
         "text": "\\(a^2 + b^2\\)",
-        "correct": true
+        "correct": false
       },
       {
         "text": "\\(a^2 + 2ab + b^2\\)",
-        "correct": false
+        "correct": true
       }
-    ]
+    ],
+    "explanation": "Pozor na „sen prváka“: \\((a + b)^2 = a^2 + 2ab + b^2\\), člen \\(2ab\\) nezmizí."
   },
   {
     "number": 4,
@@ -75,5 +79,48 @@
         "correct": true
       }
     ]
+  },
+  {
+    "number": 5,
+    "question": "Seřaďte postup první pomoci při úrazu elektrickým proudem:",
+    "image": "",
+    "type": "order",
+    "grading": "allOrNothing",
+    "answers": [
+      {
+        "text": "Bez ohrožení sebe přerušit působení proudu (vypnout jistič, vytáhnout ze zásuvky)"
+      },
+      {
+        "text": "Zkontrolovat vědomí a dýchání"
+      },
+      {
+        "text": "Zavolat záchrannou službu 155"
+      },
+      {
+        "text": "Pokud postižený nedýchá, zahájit resuscitaci"
+      }
+    ],
+    "explanation": "Odpovědi typu order se zapisují ve správném pořadí, v testu se zamíchají. Hodnocení allOrNothing dá bod jen za úplně správné pořadí, u bezpečnostního postupu to dává smysl."
+  },
+  {
+    "number": 6,
+    "question": "Seřaďte typické fáze zkouškového období:",
+    "image": "",
+    "type": "order",
+    "answers": [
+      {
+        "text": "„Času je ještě dost.“"
+      },
+      {
+        "text": "Generální úklid bytu místo učení"
+      },
+      {
+        "text": "Noc před zkouškou se skripty a kávou"
+      },
+      {
+        "text": "„Příští semestr začnu dřív.“"
+      }
+    ],
+    "explanation": "Bez pole grading se použije výchozí absolute: bod za každou položku na správném místě. Bod 4 platí každý semestr."
   }
 ]
