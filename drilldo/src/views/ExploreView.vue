@@ -9,6 +9,7 @@ import QuestionComponent from '../components/QuestionComponent.vue'
 import QuestionControlComponent from '../components/QuestionControlComponent.vue'
 import router from '../router/index'
 import { t } from '@/i18n'
+import { categoriesOf } from '@/questionSet'
 
 const questionRepo = useRepo(QuestionModel)
 const store = useViewerStore()
@@ -34,11 +35,15 @@ const norm = (s) =>
     .replace(/\p{Diacritic}/gu, '')
     .toLowerCase()
 const searchable = all.map((q) =>
-  norm([q.question, q.explanation, ...q.answers.map((a) => a.text)].join(' ')),
+  norm([q.question, q.explanation, q.category, ...q.answers.map((a) => a.text)].join(' ')),
 )
+const categories = categoriesOf(all)
+// the remembered filter may belong to another set
+if (!categories.includes(store.exploreCategory)) store.exploreCategory = null
 const list = computed(() => {
   const q = norm(query.value.trim())
-  return q ? all.filter((_, i) => searchable[i].includes(q)) : all
+  const c = store.exploreCategory
+  return all.filter((x, i) => (c === null || x.category === c) && (!q || searchable[i].includes(q)))
 })
 
 // one-by-one position, remembered per set as the question number: ids change whenever a set is loaded again
@@ -83,6 +88,15 @@ function fromStart() {
         type="search"
         :placeholder="t('explore.search')"
         :aria-label="t('explore.search')" />
+      <select
+        v-if="categories.length"
+        v-model="store.exploreCategory"
+        :aria-label="t('category.label')">
+        <option :value="null">{{ t('category.all') }}</option>
+        <option v-for="c in categories" :key="c" :value="c">
+          {{ c || t('category.none') }}
+        </option>
+      </select>
       <div class="seg" role="group" :aria-label="t('explore.view')">
         <button :aria-pressed="store.exploreAsList" @click="store.exploreAsList = true">
           {{ t('explore.list') }}
@@ -116,6 +130,10 @@ function fromStart() {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+.toolbar select {
+  flex: 1;
+  min-width: 120px;
 }
 .toolbar input {
   flex: 1;

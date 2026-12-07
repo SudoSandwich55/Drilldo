@@ -9,7 +9,7 @@ import { t } from '@/i18n'
 import ModifyAnswerComponent from './ModifyAnswerComponent.vue'
 import QuestionModel from '../models/question'
 import AnswerModel from '../models/answer'
-import { TYPES, GRADINGS } from '@/questionSet'
+import { TYPES, GRADINGS, categoriesOf } from '@/questionSet'
 
 const questionRepo = useRepo(QuestionModel)
 const answerRepo = useRepo(AnswerModel)
@@ -21,6 +21,8 @@ store.editQuestion = store.questions[store.index]
 const { editQuestion } = storeToRefs(store)
 
 const fileInput = ref(null)
+// suggest the set's categories, '' is not a name
+const knownCategories = categoriesOf(questionRepo.all()).filter(Boolean)
 function validateQuestionNumber() {
   let originalNumber = -1
   if (questionRepo.find(editQuestion.value.id) == null) {
@@ -94,6 +96,17 @@ function handleImageUpload(event) {
         <select v-model="editQuestion.type">
           <option v-for="type in TYPES" :key="type" :value="type">{{ t('type.' + type) }}</option>
         </select>
+      </label>
+      <label>
+        <span>{{ t('category.label') }}</span>
+        <input
+          v-model.trim="editQuestion.category"
+          type="text"
+          list="known-categories"
+          :placeholder="t('category.placeholder')" />
+        <datalist id="known-categories">
+          <option v-for="c in knownCategories" :key="c" :value="c" />
+        </datalist>
       </label>
       <label v-if="editQuestion.type === 'order'">
         <span>{{ t('q.grading') }}</span>

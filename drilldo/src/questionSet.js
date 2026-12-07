@@ -65,14 +65,17 @@ export const GRADINGS = [
   'longestContiguous',
 ]
 
-// sets are hand-written JSON: fall back to defaults on typos and report them as [i18n key, values]
+// sets are hand-written JSON: fall back to defaults on typos and report them as [i18n key, values].
+// Items are questions (no category), or categories { category, questions: [...] } holding theirs.
 export function normalize(data) {
   const warnings = []
   const questions = []
-  data.forEach((item, i) => {
-    if (!item || typeof item !== 'object') return warnings.push(['warn.item', { i: i + 1 }])
-    const number = Number.isFinite(item.number) ? item.number : i + 1
-    if (number !== item.number) warnings.push(['warn.number', { i: i + 1, n: number }])
+  let i = 0 // position of the question in the file, for messages and missing numbers
+  const add = (item, category) => {
+    i++
+    if (!item || typeof item !== 'object') return warnings.push(['warn.item', { i }])
+    const number = Number.isFinite(item.number) ? item.number : i
+    if (number !== item.number) warnings.push(['warn.number', { i, n: number }])
     const n = number
     let type = item.type ?? 'multi'
     if (!TYPES.includes(type)) {
@@ -106,10 +109,29 @@ export function normalize(data) {
       explanation: typeof item.explanation === 'string' ? item.explanation : '',
       type,
       grading,
+      category,
       answers,
     })
+  }
+  data.forEach((item, c) => {
+    if (!Array.isArray(item?.questions)) return add(item, '')
+    let name = item.category
+    if (typeof name !== 'string') {
+      warnings.push(['warn.category', { c: c + 1 }])
+      name = ''
+    }
+    item.questions.forEach((q) => add(q, name.trim()))
   })
   return { questions, warnings }
+}
+
+// categories in order of first appearance, '' (no category) last; a set without categories,
+// or with just one, gets none, so the filters stay hidden and everything is "all"
+export function categoriesOf(questions) {
+  const list = [...new Set(questions.map((q) => q.category))].sort(
+    (a, b) => (a === '') - (b === ''),
+  )
+  return list.length > 1 ? list : []
 }
 
 function report(warnings) {
@@ -247,11 +269,17 @@ if (import.meta.env?.DEV) {
     { question: 'no number, no answers' },
     'junk',
     {
-      number: 5,
-      type: 'order',
-      grading: 'longestOrdered',
-      answers: [{ text: 'x' }, { text: 'y' }],
+      category: ' Elektro ',
+      questions: [
+        {
+          number: 5,
+          type: 'order',
+          grading: 'longestOrdered',
+          answers: [{ text: 'x' }, { text: 'y' }],
+        },
+      ],
     },
+    { category: 7, questions: [] },
   ])
   const keys = w.map(([key]) => key).join()
   console.assert(q.length === 4, 'normalize: junk item skipped')
@@ -266,7 +294,13 @@ if (import.meta.env?.DEV) {
   )
   console.assert(q[3].answers.map((a) => a.order).join() === '0,1', 'normalize: order from file')
   console.assert(
-    keys === 'warn.type,warn.grading,warn.correct,warn.number,warn.answers,warn.item',
+    keys === 'warn.type,warn.grading,warn.correct,warn.number,warn.answers,warn.item,warn.category',
     'normalize: warnings ' + keys,
+  )
+  console.assert(q[3].category === 'Elektro' && q[0].category === '', 'normalize: category')
+  console.assert(categoriesOf(q).join('|') === 'Elektro|', 'categories: named first, none last')
+  console.assert(
+    categoriesOf([{ category: '' }, { category: '' }]).length === 0,
+    'categories: none',
   )
 }

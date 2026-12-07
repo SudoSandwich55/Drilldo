@@ -8,7 +8,17 @@ This application leverages the Browser's Local Storage to enable data persistenc
 
 ## Question format
 
-A question set is a JSON file with a list of questions. [questionTemplate.json](questionTemplate.json) shows every option below.
+A question set is a JSON file with a list. Each item is either a question, or a category holding its own list of questions. [questionTemplate.json](questionTemplate.json) shows every option below.
+
+```json
+[
+  { "category": "Elektro", "questions": [ { "number": 1, … }, { "number": 5, … } ] },
+  { "category": "Typografie", "questions": [ { "number": 2, … } ] },
+  { "number": 4, "question": "Drilldo", … }
+]
+```
+
+A question has these fields:
 
 | Field | Required | Meaning |
 | --- | --- | --- |
@@ -19,6 +29,10 @@ A question set is a JSON file with a list of questions. [questionTemplate.json](
 | `grading` | no | How an `order` question is scored, default `absolute` (see below) |
 | `explanation` | no | Explanation shown together with the correct answers |
 | `image` | no | Image as a data URL, the editor fills it in |
+
+### Categories
+
+Put questions inside `{ "category": "Name", "questions": [ … ] }` to group them. Explore can then show all questions or one category, and the test setup lets you pick the categories to test from (all of them by default). Questions listed directly in the file, outside a category, are shown as "Uncategorized" in a set that uses categories. A plain list of questions, as in older files, works as before: no categories and no category choice. Question numbers stay unique across the whole file.
 
 ### Question types
 
@@ -50,7 +64,7 @@ Example: the order 2, 1, 3, 4 (first two swapped) scores 0.5 with `absolute`, 0 
 
 ### Mistakes in the file
 
-Sets are usually written by hand, so loading is forgiving. An unknown `type` or `grading`, a missing `number` or `answers`, or `"correct": "true"` written as text is replaced by the default value, and the app lists every replacement after loading. A file that is not a list of questions is not loaded at all and the current set stays.
+Sets are usually written by hand, so loading is forgiving. An unknown `type` or `grading`, a missing `number` or `answers`, a category name that isn't text, or `"correct": "true"` written as text is replaced by the default value, and the app lists every replacement after loading. A file that is not a list of questions is not loaded at all and the current set stays.
 
 ## Keyboard shortcuts
 

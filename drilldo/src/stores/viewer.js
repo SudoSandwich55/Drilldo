@@ -16,6 +16,7 @@ export const useViewerStore = defineStore(
     const locale = ref('cs')
     const theme = ref('') // '' = follow system
     const exploreAsList = ref(true)
+    const exploreCategory = ref(null) // null = all categories
     const explorePos = ref({}) // { [source]: question number } where browsing stopped
     const flagged = ref([]) // ids of questions flagged in the current test
     const reordered = ref([]) // ids of order questions the user rearranged in the current test
@@ -50,6 +51,7 @@ export const useViewerStore = defineStore(
       theme,
       evalAtEnd,
       exploreAsList,
+      exploreCategory,
       explorePos,
       flagged,
       reordered,

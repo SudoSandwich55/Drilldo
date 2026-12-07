@@ -26,6 +26,7 @@ watch(showExplanation, () => nextTick(typeset))
       </h2>
       <slot />
     </div>
+    <p v-if="props.question.category" class="category">{{ props.question.category }}</p>
     <img
       v-if="props.question.image !== ''"
       class="question-image"
@@ -65,6 +66,11 @@ watch(showExplanation, () => nextTick(typeset))
   border-radius: var(--radius);
   background: var(--primary-soft);
   white-space: pre-line;
+}
+.category {
+  margin-top: -8px;
+  color: var(--muted);
+  font-size: 0.85rem;
 }
 .question-number {
   color: var(--muted);

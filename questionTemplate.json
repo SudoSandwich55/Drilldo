@@ -1,69 +1,132 @@
 [
   {
-    "number": 1,
-    "question": "Rozdělení EZ podle napětí mezi vodiči v uzemněné střídavé soustavě je:",
-    "image": "",
-    "type": "single",
-    "answers": [
+    "category": "Elektro",
+    "questions": [
       {
-        "text": "mn do 25 V; nn do 500 V; vn do 52 kV",
-        "correct": false
+        "number": 1,
+        "question": "Rozdělení EZ podle napětí mezi vodiči v uzemněné střídavé soustavě je:",
+        "image": "",
+        "type": "single",
+        "answers": [
+          {
+            "text": "mn do 25 V; nn do 500 V; vn do 52 kV",
+            "correct": false
+          },
+          {
+            "text": "mn do 50 V; nn do 1000 V; vn do 52 kV",
+            "correct": true
+          },
+          {
+            "text": "mn do 230V; nn do 24 kV; vn do 52 kV",
+            "correct": false
+          }
+        ],
+        "explanation": "Nepovinné odůvodnění, zobrazí se po vyhodnocení otázky."
       },
       {
-        "text": "mn do 50 V; nn do 1000 V; vn do 52 kV",
-        "correct": true
-      },
-      {
-        "text": "mn do 230V; nn do 24 kV; vn do 52 kV",
-        "correct": false
-      }
-    ],
-    "explanation": "Nepovinné odůvodnění, zobrazí se po vyhodnocení otázky."
-  },
-  {
-    "number": 2,
-    "question": "Vyberte pravdivá tvrzení o čtverečníku",
-    "image": "",
-    "type": "multi",
-    "answers": [
-      {
-        "text": "Mezislovní mezery mají v průměru velikost třetiny čtverečníku",
-        "correct": true
-      },
-      {
-        "text": "Čtverečník se též značí \"en\" ",
-        "correct": false
-      },
-      {
-        "text": "Čtverečník má větší velikost než půlčtverečník",
-        "correct": true
-      },
-      {
-        "text": "Čtverečník je totéž jako kuželka",
-        "correct": false
-      },
-      {
-        "text": "Velikost čtverečníku se odvozuje od použitého písma",
-        "correct": true
+        "number": 5,
+        "question": "Seřaďte postup první pomoci při úrazu elektrickým proudem:",
+        "image": "",
+        "type": "order",
+        "grading": "allOrNothing",
+        "answers": [
+          {
+            "text": "Bez ohrožení sebe přerušit působení proudu (vypnout jistič, vytáhnout ze zásuvky)"
+          },
+          {
+            "text": "Zkontrolovat vědomí a dýchání"
+          },
+          {
+            "text": "Zavolat záchrannou službu 155"
+          },
+          {
+            "text": "Pokud postižený nedýchá, zahájit resuscitaci"
+          }
+        ],
+        "explanation": "Odpovědi typu order se zapisují ve správném pořadí, v testu se zamíchají. Hodnocení allOrNothing dá bod jen za úplně správné pořadí, u bezpečnostního postupu to dává smysl."
       }
     ]
   },
   {
-    "number": 3,
-    "question": "\\((a + b) ^ 2\\) equals:",
-    "image": "",
-    "type": "single",
-    "answers": [
+    "category": "Typografie",
+    "questions": [
       {
-        "text": "\\(a^2 + b^2\\)",
-        "correct": false
-      },
-      {
-        "text": "\\(a^2 + 2ab + b^2\\)",
-        "correct": true
+        "number": 2,
+        "question": "Vyberte pravdivá tvrzení o čtverečníku",
+        "image": "",
+        "type": "multi",
+        "answers": [
+          {
+            "text": "Mezislovní mezery mají v průměru velikost třetiny čtverečníku",
+            "correct": true
+          },
+          {
+            "text": "Čtverečník se též značí \"en\" ",
+            "correct": false
+          },
+          {
+            "text": "Čtverečník má větší velikost než půlčtverečník",
+            "correct": true
+          },
+          {
+            "text": "Čtverečník je totéž jako kuželka",
+            "correct": false
+          },
+          {
+            "text": "Velikost čtverečníku se odvozuje od použitého písma",
+            "correct": true
+          }
+        ]
       }
-    ],
-    "explanation": "Pozor na „sen prváka“: \\((a + b)^2 = a^2 + 2ab + b^2\\), člen \\(2ab\\) nezmizí."
+    ]
+  },
+  {
+    "category": "Matematika",
+    "questions": [
+      {
+        "number": 3,
+        "question": "\\((a + b) ^ 2\\) equals:",
+        "image": "",
+        "type": "single",
+        "answers": [
+          {
+            "text": "\\(a^2 + b^2\\)",
+            "correct": false
+          },
+          {
+            "text": "\\(a^2 + 2ab + b^2\\)",
+            "correct": true
+          }
+        ],
+        "explanation": "Pozor na „sen prváka“: \\((a + b)^2 = a^2 + 2ab + b^2\\), člen \\(2ab\\) nezmizí."
+      }
+    ]
+  },
+  {
+    "category": "Studium",
+    "questions": [
+      {
+        "number": 6,
+        "question": "Seřaďte typické fáze zkouškového období:",
+        "image": "",
+        "type": "order",
+        "answers": [
+          {
+            "text": "„Času je ještě dost.“"
+          },
+          {
+            "text": "Generální úklid bytu místo učení"
+          },
+          {
+            "text": "Noc před zkouškou se skripty a kávou"
+          },
+          {
+            "text": "„Příští semestr začnu dřív.“"
+          }
+        ],
+        "explanation": "Bez pole grading se použije výchozí absolute: bod za každou položku na správném místě. Bod 4 platí každý semestr."
+      }
+    ]
   },
   {
     "number": 4,
@@ -79,48 +142,5 @@
         "correct": true
       }
     ]
-  },
-  {
-    "number": 5,
-    "question": "Seřaďte postup první pomoci při úrazu elektrickým proudem:",
-    "image": "",
-    "type": "order",
-    "grading": "allOrNothing",
-    "answers": [
-      {
-        "text": "Bez ohrožení sebe přerušit působení proudu (vypnout jistič, vytáhnout ze zásuvky)"
-      },
-      {
-        "text": "Zkontrolovat vědomí a dýchání"
-      },
-      {
-        "text": "Zavolat záchrannou službu 155"
-      },
-      {
-        "text": "Pokud postižený nedýchá, zahájit resuscitaci"
-      }
-    ],
-    "explanation": "Odpovědi typu order se zapisují ve správném pořadí, v testu se zamíchají. Hodnocení allOrNothing dá bod jen za úplně správné pořadí, u bezpečnostního postupu to dává smysl."
-  },
-  {
-    "number": 6,
-    "question": "Seřaďte typické fáze zkouškového období:",
-    "image": "",
-    "type": "order",
-    "answers": [
-      {
-        "text": "„Času je ještě dost.“"
-      },
-      {
-        "text": "Generální úklid bytu místo učení"
-      },
-      {
-        "text": "Noc před zkouškou se skripty a kávou"
-      },
-      {
-        "text": "„Příští semestr začnu dřív.“"
-      }
-    ],
-    "explanation": "Bez pole grading se použije výchozí absolute: bod za každou položku na správném místě. Bod 4 platí každý semestr."
   }
 ]

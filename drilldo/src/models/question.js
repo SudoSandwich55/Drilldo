@@ -12,6 +12,7 @@ export default class QuestionModel extends Model {
       explanation: this.string(''),
       type: this.string('multi'), // 'multi' | 'single' | 'order', see TYPES in questionSet.js
       grading: this.string('absolute'), // order questions only, see GRADINGS
+      category: this.string(''), // '' = no category
       answers: this.hasMany(AnswerModel, 'questionId'),
       showResults: this.boolean(false),
       numCorrect: this.number(0),

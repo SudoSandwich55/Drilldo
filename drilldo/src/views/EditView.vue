@@ -55,13 +55,26 @@ function downloadQuestions() {
       question: item.question,
       image: item.image,
       explanation: item.explanation,
+      category: item.category, // used for grouping below
       type: item.type,
       ...(item.type === 'order' && { grading: item.grading }),
       answers: item.answers,
     }
   })
   questions = questions.sort((a, b) => a.number - b.number)
-  downloadString(JSON.stringify(questions, null, 2), 'text/json', 'questions.json')
+  // same structure as the input files: { category, questions } groups, uncategorized at the end
+  const groups = new Map()
+  questions.forEach((q) => {
+    const category = q.category
+    delete q.category
+    if (!groups.has(category)) groups.set(category, [])
+    groups.get(category).push(q)
+  })
+  const file = [...groups]
+    .filter(([category]) => category)
+    .map(([category, list]) => ({ category, questions: list }))
+    .concat(groups.get('') ?? [])
+  downloadString(JSON.stringify(file, null, 2), 'text/json', 'questions.json')
 }
 </script>
 

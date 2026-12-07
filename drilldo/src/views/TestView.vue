@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRepo } from 'pinia-orm'
 import { useViewerStore } from '@/stores/viewer'
 import { storeToRefs } from 'pinia'
@@ -14,6 +14,7 @@ import router from '../router/index'
 import { shuffle } from '@/utils'
 import { answered, evaluate, formatPoints, grade, isEvaluated, points } from '@/scoring'
 import { t } from '@/i18n'
+import { categoriesOf } from '@/questionSet'
 
 const questionRepo = useRepo(QuestionModel)
 const answerRepo = useRepo(AnswerModel)
@@ -25,7 +26,15 @@ store.viewMode = false
 const { index } = storeToRefs(store)
 const { questions } = storeToRefs(store)
 
-const questionNumber = ref(questionRepo.all().length)
+// test from the chosen categories, all of them by default
+const categories = categoriesOf(questionRepo.all())
+const chosen = ref([...categories])
+const pool = computed(() =>
+  questionRepo.all().filter((q) => !categories.length || chosen.value.includes(q.category)),
+)
+const countIn = (c) => questionRepo.all().filter((q) => q.category === c).length
+const questionNumber = ref(pool.value.length)
+watch(pool, (p) => (questionNumber.value = p.length))
 const maxAnswerNumber = ref(4)
 const weightedSorting = ref(true)
 // 'setup' | 'run' | 'results'; a finished test is reviewed in 'run' with every question evaluated
@@ -85,7 +94,7 @@ function startRun(ids) {
 }
 
 function testSetup() {
-  const testQuestions = shuffle(questionRepo.all())
+  const testQuestions = shuffle([...pool.value])
   if (weightedSorting.value) {
     // sort is stable, so ties keep the random order from the shuffle above
     testQuestions.sort((a, b) => {
@@ -134,8 +143,8 @@ const testedIds = () => questions.value.map((q) => q.id)
 const weakIds = () => questions.value.filter((q) => points(q) < 0.999).map((q) => q.id)
 
 function validateQuestionNumber() {
-  if (questionNumber.value > questionRepo.all().length) {
-    questionNumber.value = questionRepo.all().length
+  if (questionNumber.value > pool.value.length) {
+    questionNumber.value = pool.value.length
   } else if (questionNumber.value < 0) {
     questionNumber.value = 1
   }
@@ -151,6 +160,14 @@ function validateAnswerNumber() {
   <div v-if="phase === 'setup'" class="page">
     <h1>{{ t('test.setupTitle') }}</h1>
     <div class="card stack">
+      <fieldset v-if="categories.length" class="categories">
+        <legend>{{ t('test.categories') }}</legend>
+        <label v-for="c in categories" :key="c">
+          <input v-model="chosen" type="checkbox" :value="c" />
+          {{ c || t('category.none') }}
+          <span class="muted">({{ countIn(c) }})</span>
+        </label>
+      </fieldset>
       <label class="field">
         <span>{{ t('test.numQuestions') }}</span>
         <input v-model="questionNumber" type="number" @input="validateQuestionNumber()" />
@@ -170,7 +187,9 @@ function validateAnswerNumber() {
           <option :value="false">{{ t('test.evalEach') }}</option>
         </select>
       </label>
-      <button class="button" @click="testSetup()">{{ t('test.start') }}</button>
+      <button class="button" :disabled="!pool.length" @click="testSetup()">
+        {{ t('test.start') }}
+      </button>
     </div>
   </div>
 
@@ -206,6 +225,22 @@ function validateAnswerNumber() {
 </template>
 
 <style scoped>
+.categories {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 0;
+  padding: 0;
+}
+.categories legend {
+  margin-bottom: 4px;
+}
+.categories label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
 .field {
   display: flex;
   align-items: center;
