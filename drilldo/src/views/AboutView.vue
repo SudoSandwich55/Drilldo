@@ -20,7 +20,7 @@ store.showMobileMenu = false
           {{ t('about.p2b') }}
         </p>
       </div>
-      <img class="icon" src="/icon-x96.png" alt="" />
+      <img class="icon" src="/icon-x128.png" alt="" />
     </div>
   </div>
 </template>
