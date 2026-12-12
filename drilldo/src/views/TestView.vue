@@ -37,6 +37,9 @@ const questionNumber = ref(pool.value.length)
 watch(pool, (p) => (questionNumber.value = p.length))
 const maxAnswerNumber = ref(4)
 const weightedSorting = ref(true)
+// off: questions go in their file order, e.g. to work through the set in order
+const shuffleQuestions = ref(true)
+const byNumber = (a, b) => a.number - b.number
 // 'setup' | 'run' | 'results'; a finished test is reviewed in 'run' with every question evaluated
 const phase = ref('setup')
 const finished = ref(false)
@@ -60,10 +63,11 @@ const feedback = computed(() => {
   return { grade: grade(p), points: formatPoints(p, store.locale) }
 })
 
-// a fresh run over the given questions: shuffled order and answers, answer count trimmed
+// a fresh run over the given questions: shuffled (or numbered) order, shuffled answers, answer count trimmed
 function startRun(ids) {
   reset()
-  const list = shuffle(questionRepo.with('answers').find(ids))
+  const found = questionRepo.with('answers').find(ids)
+  const list = shuffleQuestions.value ? shuffle(found) : found.sort(byNumber)
   list.forEach(function (question) {
     shuffle(question.answers)
 
@@ -94,8 +98,10 @@ function startRun(ids) {
 }
 
 function testSetup() {
-  const testQuestions = shuffle([...pool.value])
-  if (weightedSorting.value) {
+  const testQuestions = shuffleQuestions.value
+    ? shuffle([...pool.value])
+    : [...pool.value].sort(byNumber)
+  if (shuffleQuestions.value && weightedSorting.value) {
     // sort is stable, so ties keep the random order from the shuffle above
     testQuestions.sort((a, b) => {
       const aTried = a.numIncorrect + a.numCorrect
@@ -177,8 +183,13 @@ function validateAnswerNumber() {
         <input v-model="maxAnswerNumber" type="number" @input="validateAnswerNumber()" />
       </label>
       <label class="field">
+        <span>{{ t('test.shuffle') }}</span>
+        <input v-model="shuffleQuestions" type="checkbox" />
+      </label>
+      <!-- preferring weak questions reorders them, so it only applies to a shuffled test -->
+      <label class="field" :class="{ disabled: !shuffleQuestions }">
         <span>{{ t('test.weighted') }}</span>
-        <input v-model="weightedSorting" type="checkbox" />
+        <input v-model="weightedSorting" type="checkbox" :disabled="!shuffleQuestions" />
       </label>
       <label class="field">
         <span>{{ t('test.evalMode') }}</span>
@@ -303,6 +314,10 @@ function validateAnswerNumber() {
 .feedback.zero {
   background: var(--danger-soft);
   color: var(--danger);
+}
+.field.disabled {
+  color: var(--muted);
+  cursor: default;
 }
 .field input[type='checkbox'] {
   margin: 0 8px;
