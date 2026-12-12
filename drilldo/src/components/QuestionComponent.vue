@@ -13,7 +13,10 @@ const typeset = () => window.MathJax?.typeset?.([root.value])
 onMounted(typeset)
 
 // shown with the results (always in explore, after evaluation in a test); may contain TeX too
-const showExplanation = computed(() => props.question.explanation && isEvaluated(props.question))
+const showExplanation = computed(
+  () =>
+    (props.question.explanation || props.question.explanationImage) && isEvaluated(props.question),
+)
 watch(showExplanation, () => nextTick(typeset))
 </script>
 
@@ -43,9 +46,16 @@ watch(showExplanation, () => nextTick(typeset))
         :answer-id="answer.id"
         :type="props.question.type" />
     </div>
-    <p v-if="showExplanation" class="explanation">
-      <strong>{{ t('q.explanation') }}:</strong> {{ props.question.explanation }}
-    </p>
+    <div v-if="showExplanation" class="explanation">
+      <p v-if="props.question.explanation">
+        <strong>{{ t('q.explanation') }}:</strong> {{ props.question.explanation }}
+      </p>
+      <img
+        v-if="props.question.explanationImage"
+        class="explanation-image"
+        :src="props.question.explanationImage"
+        alt="" />
+    </div>
   </article>
 </template>
 
@@ -68,6 +78,15 @@ watch(showExplanation, () => nextTick(typeset))
   border-radius: var(--radius);
   background: var(--primary-soft);
   white-space: pre-line;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.explanation-image {
+  max-width: 100%;
+  align-self: center;
+  border-radius: var(--radius);
+  background: #fff;
 }
 .title-block {
   flex: 1 1 260px;

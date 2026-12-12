@@ -21,6 +21,7 @@ store.editQuestion = store.questions[store.index]
 const { editQuestion } = storeToRefs(store)
 
 const fileInput = ref(null)
+const explanationFileInput = ref(null)
 // suggest the set's categories, '' is not a name
 const knownCategories = categoriesOf(questionRepo.all()).filter(Boolean)
 function validateQuestionNumber() {
@@ -52,7 +53,8 @@ function saveQuestion() {
   answerRepo.where('questionId', props.questionId).delete()
   questionRepo.save(editQuestion.value)
 }
-function handleImageUpload(event) {
+// field: 'image' or 'explanationImage'
+function handleImageUpload(event, field) {
   if (event.target.files[0] !== undefined) {
     const file = event.target.files[0]
     new Compressor(file, {
@@ -64,7 +66,7 @@ function handleImageUpload(event) {
         reader.readAsDataURL(result)
         reader.onloadend = function () {
           var base64data = reader.result
-          editQuestion.value.image = base64data
+          editQuestion.value[field] = base64data
         }
       },
       error(err) {
@@ -122,7 +124,7 @@ function handleImageUpload(event) {
         type="file"
         accept="image/*"
         hidden
-        @change="handleImageUpload($event)" />
+        @change="handleImageUpload($event, 'image')" />
       <button class="button light" @click="fileInput.click()">{{ t('q.uploadImage') }}</button>
       <button v-if="editQuestion.image !== ''" class="button red" @click="editQuestion.image = ''">
         {{ t('q.deleteImage') }}
@@ -140,6 +142,28 @@ function handleImageUpload(event) {
       rows="3"
       :placeholder="t('q.explanationPlaceholder')"
       :aria-label="t('q.explanation')" />
+    <div class="button-row">
+      <input
+        ref="explanationFileInput"
+        type="file"
+        accept="image/*"
+        hidden
+        @change="handleImageUpload($event, 'explanationImage')" />
+      <button class="button light" @click="explanationFileInput.click()">
+        {{ t('q.uploadExplanationImage') }}
+      </button>
+      <button
+        v-if="editQuestion.explanationImage"
+        class="button red"
+        @click="editQuestion.explanationImage = ''">
+        {{ t('q.deleteExplanationImage') }}
+      </button>
+    </div>
+    <img
+      v-if="editQuestion.explanationImage"
+      class="image"
+      :src="editQuestion.explanationImage"
+      alt="" />
     <div class="button-row">
       <button class="button" @click="saveQuestion()">{{ t('q.save') }}</button>
       <button class="button green" @click="addAnswer()">{{ t('q.addAnswer') }}</button>

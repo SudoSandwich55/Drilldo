@@ -10,6 +10,7 @@ export default class QuestionModel extends Model {
       question: this.string(''),
       image: this.string(''),
       explanation: this.string(''),
+      explanationImage: this.string(''), // data URL or link, shown with the explanation
       type: this.string('multi'), // 'multi' | 'single' | 'order', see TYPES in questionSet.js
       grading: this.string('absolute'), // order questions only, see GRADINGS
       category: this.string(''), // '' = no category

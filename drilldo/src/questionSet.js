@@ -107,6 +107,7 @@ export function normalize(data) {
       question: String(item.question ?? ''),
       image: typeof item.image === 'string' ? item.image : '',
       explanation: typeof item.explanation === 'string' ? item.explanation : '',
+      explanationImage: typeof item.explanationImage === 'string' ? item.explanationImage : '',
       type,
       grading,
       category,

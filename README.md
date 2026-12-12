@@ -29,6 +29,7 @@ A question has these fields:
 | `grading` | no | How an `order` question is scored, default `absolute` (see below) |
 | `explanation` | no | Explanation shown together with the correct answers |
 | `image` | no | Image as a data URL, the editor fills it in |
+| `explanationImage` | no | Image shown with the explanation (after evaluation), a data URL or a link |
 
 ### Categories
 

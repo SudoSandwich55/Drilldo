@@ -55,6 +55,7 @@ function downloadQuestions() {
       question: item.question,
       image: item.image,
       explanation: item.explanation,
+      ...(item.explanationImage && { explanationImage: item.explanationImage }),
       category: item.category, // used for grouping below
       type: item.type,
       ...(item.type === 'order' && { grading: item.grading }),
