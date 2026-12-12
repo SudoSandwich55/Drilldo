@@ -10,7 +10,7 @@ store.showMobileMenu = false
   <div class="page">
     <div class="card about">
       <div class="stack">
-        <h1>Drilldo</h1>
+        <h1>Drilldo+</h1>
         <p>{{ t('about.p1') }}</p>
         <p>
           {{ t('about.p2a') }}

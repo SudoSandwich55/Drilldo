@@ -1,4 +1,4 @@
-# Drilldo
+# Drilldo+
 
 This is an experimental testing platform made by Brno University of Technology students from the Faculty of Electrical Engineering and Communications.
 

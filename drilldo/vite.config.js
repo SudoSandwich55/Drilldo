@@ -12,8 +12,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       base: '/Drilldo/',
       manifest: {
-        name: 'Drilldo',
-        short_name: 'Drilldo',
+        name: 'Drilldo+',
+        short_name: 'Drilldo+',
         description: 'Question set drill app',
         display: 'standalone',
         background_color: '#f5f7fa',
