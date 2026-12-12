@@ -223,6 +223,12 @@ input[type='checkbox'] {
     display: flex;
     flex-wrap: wrap;
   }
+  /* 20 % smaller than the 36px fields */
+  .button {
+    min-height: calc(var(--control) * 0.8);
+    padding: 4px 13px;
+    font-size: 0.9rem;
+  }
   .answer {
     padding: 9px 12px;
   }

@@ -121,6 +121,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   background: var(--bg);
   border-top: 1px solid var(--border);
 }
+/* Evaluate / Finish centred above the arrows */
+.button-row {
+  justify-content: center;
+}
 .controls-container {
   display: flex;
   align-items: center;

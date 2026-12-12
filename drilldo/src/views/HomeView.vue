@@ -33,4 +33,10 @@ store.showMobileMenu = false
   min-height: calc(var(--control) + 12px);
   font-size: 1.05rem;
 }
+@media (pointer: fine) {
+  .start .button {
+    min-height: calc((var(--control) + 12px) * 0.8);
+    font-size: 0.95rem;
+  }
+}
 </style>
