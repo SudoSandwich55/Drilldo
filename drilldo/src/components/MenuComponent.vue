@@ -74,7 +74,7 @@ const toggleLocale = () => (store.locale = store.locale === 'cs' ? 'en' : 'cs')
 <template>
   <nav class="nav">
     <RouterLink to="/" class="brand"
-      ><img src="/icon.svg" alt="" /><span class="brand-name">Drilldo</span></RouterLink
+      ><img src="/icon-x96.png" alt="" /><span class="brand-name">Drilldo</span></RouterLink
     >
 
     <ul class="nav-items" :class="{ open: showMobileMenu }">
