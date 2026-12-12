@@ -237,21 +237,22 @@ const toggleLocale = () => (store.locale = store.locale === 'cs' ? 'en' : 'cs')
   /* undo the popover's centring, placeMenu() sets top and right */
   inset: auto;
   margin: 0;
-  min-width: 200px;
-  padding: 6px;
+  min-width: 160px;
+  padding: 5px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--text);
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.15);
+  font-size: 0.8rem;
 }
 .more-item {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
-  min-height: var(--control);
-  padding: 6px 10px;
+  min-height: calc(var(--control) * 0.8);
+  padding: 5px 8px;
   border: 0;
   border-radius: calc(var(--radius) - 4px);
   background: none;
@@ -262,14 +263,14 @@ const toggleLocale = () => (store.locale = store.locale === 'cs' ? 'en' : 'cs')
 }
 .item-icon {
   flex: none;
-  width: 18px;
-  height: 18px;
+  width: 14px;
+  height: 14px;
   fill: currentColor;
 }
 .item-icon.lang {
-  font-size: 0.7rem;
+  font-size: 0.56rem;
   font-weight: 700;
-  line-height: 18px;
+  line-height: 14px;
   text-align: center;
 }
 .item-icon.outline {
