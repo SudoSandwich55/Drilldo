@@ -216,3 +216,11 @@ input[type='checkbox'] {
     border-color: var(--primary);
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}

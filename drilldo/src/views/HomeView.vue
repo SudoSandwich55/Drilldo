@@ -15,26 +15,22 @@ store.showMobileMenu = false
 
 <template>
   <div class="page">
-    <div>
-      <h1>Drilldo</h1>
-      <p class="muted">{{ t('home.tagline') }}</p>
-    </div>
-    <BuiltInTestsComponent />
-    <section v-if="questionRepo.all().length" class="card stack">
-      <p class="muted">{{ t('home.exploreText') }}</p>
-      <button class="button" @click="$router.push('/explore')">
+    <h1>{{ t('home.title') }}</h1>
+    <div v-if="questionRepo.all().length" class="button-row start">
+      <button class="button" @click="$router.push('/test')">{{ t('home.testButton') }}</button>
+      <button class="button light" @click="$router.push('/explore')">
         {{ t('home.exploreButton') }}
       </button>
-      <p class="muted">{{ t('home.testText') }}</p>
-      <button class="button" @click="$router.push('/test')">{{ t('home.testButton') }}</button>
-    </section>
-    <section class="card stack">
-      <h2>{{ t('home.loadHeading') }}</h2>
-      <p class="muted">{{ t('home.loadText') }}</p>
-      <button class="button light" @click="$router.push('/load')">
-        {{ t('home.loadButton') }}
-      </button>
-    </section>
+    </div>
+    <BuiltInTestsComponent />
     <KeyboardShortcuts />
   </div>
 </template>
+
+<style scoped>
+/* the main thing to do here, so bigger than the other buttons */
+.start .button {
+  min-height: 56px;
+  font-size: 1.05rem;
+}
+</style>

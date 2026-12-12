@@ -14,9 +14,16 @@ const store = useViewerStore()
 <template>
   <section class="card stack">
     <h2>{{ t('builtin.heading') }}</h2>
-    <button v-for="set in builtinSets" :key="set.file" class="button" @click="loadBuiltin(set)">
+    <!-- once a set is loaded, starting the test is the main action, not picking a set -->
+    <button
+      v-for="set in builtinSets"
+      :key="set.file"
+      class="button"
+      :class="{ light: questionRepo.all().length }"
+      @click="loadBuiltin(set)">
       {{ set.name }}
     </button>
+    <button class="button light" @click="$router.push('/load')">{{ t('home.upload') }}</button>
     <template v-if="questionRepo.all().length > 0 && !store.statsLoaded">
       <p class="muted">{{ t('stats.optional') }}</p>
       <UploadJsonComponent :button-text="t('stats.loadButton')" @data="applyStats" />

@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useViewerStore } from '@/stores/viewer'
 import { points, grade, formatPoints } from '@/scoring'
 import { currentStats } from '@/questionSet'
@@ -8,6 +8,8 @@ import { t } from '@/i18n'
 
 const emit = defineEmits(['review', 'retry', 'weak', 'new'])
 const store = useViewerStore()
+const list = ref(null)
+onMounted(() => window.MathJax?.typeset?.([list.value]))
 
 const rows = computed(() =>
   store.questions.map((q) => {
@@ -30,7 +32,9 @@ function downloadStats() {
   <section class="card stack">
     <p class="total">
       <span class="value">{{ fmt(total) }}</span>
-      <span class="muted">/ {{ n }} {{ t('results.points') }} · {{ fmt(pct) }} %</span>
+      <span class="muted">{{
+        t('results.outOf').replace('{n}', n).replace('{pct}', fmt(pct))
+      }}</span>
     </p>
     <div class="meter" aria-hidden="true"><i :style="{ width: pct + '%' }" /></div>
     <div class="split">
@@ -56,7 +60,7 @@ function downloadStats() {
   </section>
 
   <h2>{{ t('results.questions') }}</h2>
-  <div class="rows">
+  <div ref="list" class="rows">
     <button
       v-for="(r, i) in rows"
       :key="r.q.id"

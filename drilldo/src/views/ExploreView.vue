@@ -132,8 +132,7 @@ function fromStart() {
   gap: 8px;
 }
 .toolbar select {
-  flex: 1;
-  min-width: 120px;
+  flex: 0 0 auto;
 }
 .toolbar input {
   flex: 1;
@@ -161,5 +160,12 @@ function fromStart() {
   background: var(--primary);
   color: var(--primary-text);
   font-weight: 600;
+}
+@media (max-width: 599px) {
+  /* narrow screens: the category picker shares a row with the view toggle */
+  .toolbar select {
+    flex: 1 1 120px;
+    min-width: 0;
+  }
 }
 </style>

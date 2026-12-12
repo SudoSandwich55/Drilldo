@@ -15,7 +15,10 @@ const answeredCount = computed(() => questions.value.filter(answered).length)
 <template>
   <!-- long tests start collapsed so the grid doesn't push the question off screen -->
   <details class="grid-box" :open="questions.length <= 30">
-    <summary>{{ t('grid.title') }} · {{ answeredCount }} / {{ questions.length }}</summary>
+    <summary>
+      {{ t('grid.title') }}
+      {{ t('grid.answered').replace('{a}', answeredCount).replace('{n}', questions.length) }}
+    </summary>
     <div class="grid">
       <button
         v-for="(q, i) in questions"

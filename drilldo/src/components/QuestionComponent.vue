@@ -20,13 +20,15 @@ watch(showExplanation, () => nextTick(typeset))
 <template>
   <article ref="root" class="card question">
     <div class="question-head">
-      <h2 class="question-title">
-        <span class="question-number">{{ props.label ?? props.question.number }}.</span>
-        {{ props.question.question }}
-      </h2>
+      <div class="title-block">
+        <h2 class="question-title">
+          <span class="question-number">{{ props.label ?? props.question.number }}.</span>
+          {{ props.question.question }}
+        </h2>
+        <p v-if="props.question.category" class="category">{{ props.question.category }}</p>
+      </div>
       <slot />
     </div>
-    <p v-if="props.question.category" class="category">{{ props.question.category }}</p>
     <img
       v-if="props.question.image !== ''"
       class="question-image"
@@ -67,8 +69,11 @@ watch(showExplanation, () => nextTick(typeset))
   background: var(--primary-soft);
   white-space: pre-line;
 }
+.title-block {
+  flex: 1 1 260px;
+}
 .category {
-  margin-top: -8px;
+  margin-top: 2px;
   color: var(--muted);
   font-size: 0.85rem;
 }

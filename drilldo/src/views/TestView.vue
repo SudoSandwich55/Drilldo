@@ -209,7 +209,8 @@ function validateAnswerNumber() {
       </button>
     </QuestionComponent>
     <p v-if="feedback" class="feedback" :class="feedback.grade">
-      {{ t('feedback.' + feedback.grade) }} · {{ feedback.points }} / 1 {{ t('results.pts') }}
+      {{ t('feedback.' + feedback.grade) }},
+      {{ t('feedback.points').replace('{p}', feedback.points) }}
     </p>
     <QuestionControlComponent :mode="controlMode" @finish="finish()" @results="phase = 'results'" />
   </div>
