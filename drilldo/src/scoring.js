@@ -69,6 +69,80 @@ export function scoreOrder(p, grading) {
   }
 }
 
+// SI prefixes; µ (micro sign), μ (Greek mu) and u all mean micro
+const PREFIXES = {
+  Y: 1e24,
+  Z: 1e21,
+  E: 1e18,
+  P: 1e15,
+  T: 1e12,
+  G: 1e9,
+  M: 1e6,
+  k: 1e3,
+  h: 1e2,
+  da: 1e1,
+  d: 1e-1,
+  c: 1e-2,
+  m: 1e-3,
+  µ: 1e-6,
+  μ: 1e-6,
+  u: 1e-6,
+  n: 1e-9,
+  p: 1e-12,
+  f: 1e-15,
+  a: 1e-18,
+  z: 1e-21,
+  y: 1e-24,
+}
+// 8000, 8 000, 8,5, .5, then optionally e3 / E+3 / *10^3 / ·10^-3 / × 10^(3)
+const NUMBER =
+  /^([+-]?(?:\d+(?:[ \u00a0\u202f]\d{3})*(?:[.,]\d*)?|[.,]\d+))(?:\s*[eE]\s*([+-]?\d+)|\s*[*×·⋅x]\s*10\s*\^\s*\(?\s*([+-]?\d+)\s*\)?)?/
+
+// "8*10^3 kV" → { value: 8000, unit: 'kV' }; null when the text doesn't start with a number
+export function parseValue(text) {
+  const s = String(text).trim().replace(/−/g, '-')
+  const m = s.match(NUMBER)
+  if (!m) return null
+  const mantissa = Number(m[1].replace(/[ \u00a0\u202f]/g, '').replace(',', '.'))
+  // separators inside the unit don't matter: N·m = N m = Nm
+  return {
+    value: mantissa * 10 ** Number(m[2] ?? m[3] ?? 0),
+    unit: s.slice(m[0].length).replace(/[\s·⋅*]/g, ''),
+  }
+}
+
+// a unit read as [prefix factor, base unit]: kV → [1, 'kV'] and [1e3, 'V']; the base can't be empty
+const readings = (unit) => [
+  [1, unit],
+  ...Object.entries(PREFIXES)
+    .filter(([p]) => unit.length > p.length && unit.startsWith(p))
+    .map(([p, f]) => [f, unit.slice(p.length)]),
+]
+
+// typed answer vs one accepted answer: text equal (case and spaces aside), or the same number
+// in the same base unit, any notation and SI prefix; tolerance is absolute, in the answer's unit
+export function matches(response, answer, tolerance = 0) {
+  const text = (s) => String(s).trim().replace(/\s+/g, ' ').toLocaleLowerCase()
+  if (text(response) === text(answer)) return true
+  const r = parseValue(response)
+  const a = parseValue(answer)
+  if (!r || !a) return false
+  return readings(a.unit).some(([fa, base]) =>
+    readings(r.unit).some(([fr, rBase]) => {
+      if (rBase !== base) return false
+      const x = a.value * fa
+      const y = r.value * fr
+      // float slack, so 0.1 + 0.2 style rounding doesn't fail an exact answer
+      return Math.abs(x - y) <= tolerance * fa + 1e-9 * Math.max(Math.abs(x), Math.abs(y))
+    }),
+  )
+}
+
+// typed answer: right when it matches any of the accepted answers; an empty one never is,
+// even against an empty answer row left in the editor
+export const scoreInput = (answers, response) =>
+  response.trim() && answers.some((a) => matches(response, a.text, a.tolerance)) ? 1 : 0
+
 const isSelected = (a) => useRepo(AnswerModel).find(a.id)?.isSelected
 
 // question.answers are the answers shown in the test (possibly trimmed, in the user's order for
@@ -80,12 +154,17 @@ export function points(question) {
       question.grading,
     )
   if (question.type === 'single') return scoreSingle(question.answers, isSelected)
+  if (question.type === 'input') return scoreInput(question.answers, responseOf(question))
   return score(question.answers, isSelected)
 }
+// the typed answer of an input question, kept in the repo like isSelected
+export const responseOf = (question) => useRepo(QuestionModel).find(question.id)?.response ?? ''
 export const answered = (question) =>
   question.type === 'order'
     ? useViewerStore().reordered.includes(question.id)
-    : question.answers.some(isSelected)
+    : question.type === 'input'
+      ? responseOf(question).trim() !== ''
+      : question.answers.some(isSelected)
 export const isEvaluated = (question) => useRepo(QuestionModel).find(question.id)?.showResults
 export const grade = (p) => (p >= 0.999 ? 'full' : p > 0 ? 'part' : 'zero')
 export const formatPoints = (p, locale) => (Math.round(p * 100) / 100).toLocaleString(locale)
@@ -147,5 +226,36 @@ if (import.meta.env?.DEV) {
     console.assert(scoreOrder([0, 1, 2, 3], grading) === 1, 'order: correct gives 1, ' + grading)
   }
   console.assert(scoreOrder([3, 2, 1, 0], 'longestOrdered') === 0, 'order: reversed, no subset')
+
+  const same = [
+    '8000 V',
+    '8 000 V',
+    '8e3 V',
+    '8E+3 V',
+    '8*10^3 V',
+    '8 · 10^3 V',
+    '8x10^(3) V',
+    '8 kV',
+    '8kV',
+    '0,008 MV',
+    '8000V',
+    '8000,0 V',
+  ]
+  for (const r of same) console.assert(matches(r, '8000 V'), 'input: same value, ' + r)
+  for (const r of ['8000', '8 mV', '8 V', '8000 A', '80 dV', 'V 8000'])
+    console.assert(!matches(r, '8000 V'), 'input: different, ' + r)
+  console.assert(matches('5 mm', '0.005 m') && matches('0,5 kWh', '500 Wh'), 'input: prefixes')
+  console.assert(matches('3 µF', '3 uF') && matches('-2,5e-3', '−0.0025'), 'input: micro, sign')
+  console.assert(matches('3,333 V', '3.33 V', 0.01), 'input: within tolerance')
+  console.assert(!matches('3,35 V', '3.33 V', 0.01), 'input: outside tolerance')
+  console.assert(matches('3335 mV', '3.33 V', 0.01), 'input: tolerance in the answer unit')
+  console.assert(matches('3,3 kΩ', '3300 Ω') && matches('20 N·m', '20 N m'), 'input: units')
+  console.assert(matches('  ohmův  ZÁKON ', 'Ohmův zákon'), 'input: text, case and spaces')
+  console.assert(!matches('Ohm', 'Ohmův zákon') && !matches('', '8 V'), 'input: text differs')
+  console.assert(
+    scoreInput([{ text: '1 A' }, { text: '2 A' }], '2000 mA') === 1,
+    'input: any answer',
+  )
+  console.assert(scoreInput([{ text: '' }], ' ') === 0, 'input: empty is never right')
   console.assert(close(scoreOrder([3, 2, 1, 0], 'relativeToCorrect'), 4 / 12), 'order: reversed')
 }

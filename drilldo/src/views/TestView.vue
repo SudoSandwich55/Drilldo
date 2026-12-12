@@ -52,6 +52,7 @@ if (questionRepo.all().length === 0) {
 function reset() {
   questionRepo.where('showResults', true).update({ showResults: false })
   answerRepo.where('isSelected', true).update({ isSelected: false })
+  questionRepo.where('response', (r) => r !== '').update({ response: '' })
 }
 reset()
 
@@ -69,6 +70,7 @@ function startRun(ids) {
   const found = questionRepo.with('answers').find(ids)
   const list = shuffleQuestions.value ? shuffle(found) : found.sort(byNumber)
   list.forEach(function (question) {
+    if (question.type === 'input') return // its answers are the accepted values, never shown
     shuffle(question.answers)
 
     if (question.type === 'order') {

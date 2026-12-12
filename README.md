@@ -24,8 +24,8 @@ A question has these fields:
 | --- | --- | --- |
 | `number` | yes | Number of the question, unique within the set |
 | `question` | yes | Question text. TeX works between `\\(` and `\\)` (backslashes are doubled in JSON) |
-| `answers` | yes | List of answers: `{ "text": "…", "correct": true }` |
-| `type` | no | `multi` (default), `single` or `order` |
+| `answers` | yes | List of answers: `{ "text": "…", "correct": true }`. For `input`: the accepted answers `{ "text": "8000 V", "tolerance": 10 }`, see below |
+| `type` | no | `multi` (default), `single`, `order` or `input` |
 | `grading` | no | How an `order` question is scored, default `absolute` (see below) |
 | `explanation` | no | Explanation shown together with the correct answers |
 | `image` | no | Image as a data URL, the editor fills it in |
@@ -42,8 +42,19 @@ Put questions inside `{ "category": "Name", "questions": [ … ] }` to group the
 | `multi` | Select any number of answers | Like Moodle: each selected correct answer +1/k, each selected wrong one −1/k (k = number of correct answers), between 0 and 1 |
 | `single` | Selecting an answer clears the previous one | 1 for the correct answer, otherwise 0 |
 | `order` | Put the items in order with ▲▼ or <kbd>Alt</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> | By `grading` |
+| `input` | Type the answer into a field | 1 when it matches one of the answers, otherwise 0 |
 
 For `order`, list the answers **in the correct order** and leave out `correct`. The test shuffles them and never shows them already in the correct order. The "maximum number of answers" setting doesn't apply to `order`, every step is kept.
+
+### Typed answers (`input`)
+
+Every answer in the list is accepted, `correct` doesn't apply. Like Moodle's Numerical and Short answer questions:
+
+- **A number with a unit**, e.g. `"8000 V"`: the number may be written in any notation (`8000`, `8 000`, `8e3`, `8E+3`, `8*10^3`, `8·10^3`, decimal point or comma) and the unit with any SI prefix, so `8 kV` and `0,008 MV` are right too. The unit has to match and is case sensitive, because the prefixes are (`mV` is not `MV`). A number written without a unit only accepts no unit.
+- **`tolerance`** (optional) is the allowed absolute error in the answer's units: `{ "text": "2,55 mA", "tolerance": 0.01 }` accepts 2,54 to 2,56 mA, also written as 0,00255 A.
+- **Text**, e.g. `"kuželka"`: compared regardless of case and of spaces at the ends.
+
+Write one variant per notation only when the variants differ in something else, e.g. two acceptable results. In the editor the ± field next to each answer is the tolerance.
 
 ### Grading of `order` questions
 
@@ -73,7 +84,7 @@ Sets are usually written by hand, so loading is forgiving. An unknown `type` or 
 | --- | --- |
 | Categories in the test | Shown for a set with categories, all of them by default |
 | Number of questions | How many questions the test has, all of them by default |
-| Max answers shown per question | Answers are trimmed to this number, at least one correct is kept. `0` = all. Doesn't apply to `order` |
+| Max answers shown per question | Answers are trimmed to this number, at least one correct is kept. `0` = all. Doesn't apply to `order` and `input` |
 | Shuffle question order | On by default. Off: the questions go in order of their number, so you can work through the set one by one. The answers inside a question are shuffled either way |
 | Prefer questions where I make mistakes | Questions never tested come first, then those with the most mistakes. Only for a shuffled test |
 | Evaluation | At the end of the test, or after each question with immediate feedback |
@@ -92,7 +103,7 @@ After the test, the results let you review the answers, try the same questions a
 | Test, evaluated at the end | <kbd>Enter</kbd> | Next question (your answers are kept) |
 | Explore, one by one | <kbd>Enter</kbd> or <kbd>Space</kbd> | Next question |
 
-Shortcuts are off while you type in a field (e.g. search). When a button has focus, for example after clicking it, <kbd>Enter</kbd> and <kbd>Space</kbd> press that button instead.
+Shortcuts are off while you type in a field (e.g. search), except <kbd>Enter</kbd> in the answer field of an `input` question. When a button has focus, for example after clicking it, <kbd>Enter</kbd> and <kbd>Space</kbd> press that button instead.
 
 ## Project structure
 

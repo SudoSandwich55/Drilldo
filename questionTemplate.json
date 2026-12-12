@@ -44,6 +44,19 @@
           }
         ],
         "explanation": "Odpovědi typu order se zapisují ve správném pořadí, v testu se zamíchají. Hodnocení allOrNothing dá bod jen za úplně správné pořadí, u bezpečnostního postupu to dává smysl."
+      },
+      {
+        "number": 7,
+        "question": "Jaký proud teče rezistorem 4,7 kΩ připojeným na napětí 12 V?",
+        "image": "",
+        "type": "input",
+        "answers": [
+          {
+            "text": "2,55 mA",
+            "tolerance": 0.01
+          }
+        ],
+        "explanation": "I = U / R = 12 V / 4,7 kΩ ≈ 2,55 mA. Typ input uzná číslo v libovolném zápisu a s libovolnou předponou jednotky: 0,00255 A, 2,55e-3 A i 2,553 mA (tolerance ±0,01 mA). Bez jednotky nebo se špatnou jednotkou je odpověď špatně."
       }
     ]
   },
@@ -77,6 +90,18 @@
             "correct": true
           }
         ]
+      },
+      {
+        "number": 8,
+        "question": "Jak se nazývá rozměr kovové literky, který určuje velikost písma?",
+        "image": "",
+        "type": "input",
+        "answers": [
+          {
+            "text": "kuželka"
+          }
+        ],
+        "explanation": "Textová odpověď se porovnává bez ohledu na velká a malá písmena a mezery na krajích."
       }
     ]
   },

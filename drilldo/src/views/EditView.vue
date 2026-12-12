@@ -44,11 +44,14 @@ function downloadQuestions() {
   // keep only the attributes required
   questions.forEach(function (item, index) {
     item.answers.forEach(function (answer, index) {
-      // order questions: the list order is the answer, "correct" doesn't apply
+      // order questions: the list order is the answer, "correct" doesn't apply;
+      // input questions: every answer is an accepted value, with an optional tolerance
       item.answers[index] =
         item.type === 'order'
           ? { text: answer.text }
-          : { text: answer.text, correct: answer.correct }
+          : item.type === 'input'
+            ? { text: answer.text, ...(answer.tolerance > 0 && { tolerance: answer.tolerance }) }
+            : { text: answer.text, correct: answer.correct }
     })
     questions[index] = {
       number: item.number,

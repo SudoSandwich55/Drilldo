@@ -51,7 +51,7 @@ function flush() {
   useRepo(AnswerModel).flush()
 }
 
-export const TYPES = ['multi', 'single', 'order']
+export const TYPES = ['multi', 'single', 'order', 'input']
 // Moodle's ordering grading types (qtype_ordering), the first one is Moodle's default
 export const GRADINGS = [
   'absolute',
@@ -89,16 +89,22 @@ export function normalize(data) {
     }
     if (!Array.isArray(item.answers)) warnings.push(['warn.answers', { n }])
     const raw = Array.isArray(item.answers) ? item.answers : []
+    // order and input questions don't use "correct": every answer is right
     if (
-      type !== 'order' &&
+      !['order', 'input'].includes(type) &&
       raw.some((a) => a?.correct !== undefined && typeof a.correct !== 'boolean')
     ) {
       warnings.push(['warn.correct', { n }])
+    }
+    const validTolerance = (v) => Number.isFinite(v) && v >= 0
+    if (raw.some((a) => a?.tolerance !== undefined && !validTolerance(a.tolerance))) {
+      warnings.push(['warn.tolerance', { n }])
     }
     const answers = raw.map((a, order) => ({
       text: String(a?.text ?? ''),
       correct: a?.correct === true,
       order,
+      tolerance: validTolerance(a?.tolerance) ? a.tolerance : 0,
     }))
     const k = answers.filter((a) => a.correct).length
     if (type === 'single' && k !== 1) warnings.push(['warn.single', { n, k }])
@@ -281,9 +287,10 @@ if (import.meta.env?.DEV) {
       ],
     },
     { category: 7, questions: [] },
+    { number: 9, type: 'input', answers: [{ text: '8 V', tolerance: 0.1 }, { tolerance: -1 }] },
   ])
   const keys = w.map(([key]) => key).join()
-  console.assert(q.length === 4, 'normalize: junk item skipped')
+  console.assert(q.length === 5, 'normalize: junk item skipped')
   console.assert(
     q[1].type === 'multi' && q[1].grading === 'absolute',
     'normalize: defaults on typos',
@@ -295,8 +302,13 @@ if (import.meta.env?.DEV) {
   )
   console.assert(q[3].answers.map((a) => a.order).join() === '0,1', 'normalize: order from file')
   console.assert(
-    keys === 'warn.type,warn.grading,warn.correct,warn.number,warn.answers,warn.item,warn.category',
+    keys ===
+      'warn.type,warn.grading,warn.correct,warn.number,warn.answers,warn.item,warn.category,warn.tolerance',
     'normalize: warnings ' + keys,
+  )
+  console.assert(
+    q[4].type === 'input' && q[4].answers.map((a) => a.tolerance).join() === '0.1,0',
+    'normalize: input tolerance',
   )
   console.assert(q[3].category === 'Elektro' && q[0].category === '', 'normalize: category')
   console.assert(categoriesOf(q).join('|') === 'Elektro|', 'categories: named first, none last')

@@ -43,6 +43,18 @@ function deleteAnswer() {
         ▼
       </button>
     </span>
+    <label v-else-if="editQuestion.type === 'input'" class="correct">
+      ±
+      <input
+        v-model.number="answer.tolerance"
+        class="tolerance"
+        type="number"
+        min="0"
+        step="any"
+        :aria-label="t('a.tolerance')"
+        :title="t('a.tolerance')"
+        @change="answer.tolerance = Math.max(0, Number(answer.tolerance) || 0)" />
+    </label>
     <label v-else class="correct">
       <input v-model="answer.correct" type="checkbox" />
       {{ t('a.correct') }}
@@ -70,6 +82,9 @@ function deleteAnswer() {
 .delete {
   min-width: 44px;
   padding: 0;
+}
+.tolerance {
+  width: 90px;
 }
 .correct {
   display: flex;

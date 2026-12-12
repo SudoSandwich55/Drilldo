@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import AnswerComponent from './AnswerComponent.vue'
 import OrderComponent from './OrderComponent.vue'
+import InputComponent from './InputComponent.vue'
 import { isEvaluated } from '@/scoring'
 import { t } from '@/i18n'
 
@@ -38,6 +39,7 @@ watch(showExplanation, () => nextTick(typeset))
       :src="props.question.image"
       alt="" />
     <OrderComponent v-if="props.question.type === 'order'" :question="props.question" />
+    <InputComponent v-else-if="props.question.type === 'input'" :question="props.question" />
     <div v-else class="answers">
       <AnswerComponent
         v-for="answer in props.question.answers"

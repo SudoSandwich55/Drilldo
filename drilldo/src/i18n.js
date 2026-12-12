@@ -127,9 +127,12 @@ const messages = {
     'q.type': 'Typ otázky',
     'q.grading': 'Hodnocení řazení',
     'q.orderHint': 'Odpovědi zadejte ve správném pořadí, v testu se zamíchají.',
+    'q.inputHint':
+      'Každá odpověď je jedna uznávaná varianta, stačí v jednom zápisu: 8000 V uzná i 8 kV, 8e3 V nebo 8*10^3 V. Jednotka se porovnává včetně velkých a malých písmen (mV není MV), text bez ohledu na ně. ± je povolená odchylka v jednotkách odpovědi.',
     'type.multi': 'Více správných odpovědí',
     'type.single': 'Jedna správná odpověď',
     'type.order': 'Seřazení',
+    'type.input': 'Zadání odpovědi',
     'grading.absolute': 'Absolutní pozice',
     'grading.allOrNothing': 'Vše, nebo nic',
     'grading.relativeToCorrect': 'Vzdálenost od správné pozice',
@@ -143,6 +146,9 @@ const messages = {
     'order.correctPos': 'správně: {n}.',
     'order.up': 'Posunout nahoru',
     'order.down': 'Posunout dolů',
+    'input.placeholder': 'Vaše odpověď',
+    'input.hint': 'Číslo můžete psát i jako 8e3 nebo 8*10^3, jednotku za něj (např. 8 kV).',
+    'input.accepted': 'Správná odpověď:',
     'set.notList': 'Soubor neobsahuje seznam otázek, nic se nenačetlo.',
     'set.warnings':
       'Sada se načetla, ale některé hodnoty v souboru jsou chybné a nahradily se výchozími:',
@@ -154,11 +160,13 @@ const messages = {
     'warn.correct':
       'Otázka {n}: „correct“ má být true nebo false, jiné hodnoty se berou jako false.',
     'warn.single': 'Otázka {n}: typ „single“ má {k} správných odpovědí místo jedné.',
+    'warn.tolerance': 'Otázka {n}: tolerance má být nezáporné číslo, použita 0.',
     'warn.more': '…a dalších {n}.',
     'q.explanation': 'Odůvodnění',
     'q.explanationPlaceholder': 'Odůvodnění správné odpovědi (nepovinné)',
     'a.placeholder': 'Text odpovědi',
     'a.correct': 'Správná',
+    'a.tolerance': 'Tolerance (povolená odchylka v jednotkách odpovědi)',
     'a.delete': 'Smazat odpověď',
 
     'about.p1':
@@ -184,7 +192,7 @@ const messages = {
       ['Enter nebo Mezerník', 'Další otázka'],
     ],
     'keys.note':
-      'Při psaní do pole (např. hledání) zkratky nefungují. Když má fokus tlačítko, například po kliknutí, Enter a mezerník stisknou to tlačítko.',
+      'Při psaní do pole (např. hledání) zkratky nefungují, v poli pro odpověď funguje jen Enter. Když má fokus tlačítko, například po kliknutí, Enter a mezerník stisknou to tlačítko.',
   },
   en: {
     'nav.home': 'Home',
@@ -313,9 +321,12 @@ const messages = {
     'q.type': 'Question type',
     'q.grading': 'Ordering grading',
     'q.orderHint': 'Enter the answers in the correct order, the test shuffles them.',
+    'q.inputHint':
+      'Each answer is one accepted value, one notation is enough: 8000 V also accepts 8 kV, 8e3 V or 8*10^3 V. Units are case sensitive (mV is not MV), text is not. ± is the allowed error, in the units of the answer.',
     'type.multi': 'Multiple correct answers',
     'type.single': 'One correct answer',
     'type.order': 'Ordering',
+    'type.input': 'Typed answer',
     'grading.absolute': 'Absolute position',
     'grading.allOrNothing': 'All or nothing',
     'grading.relativeToCorrect': 'Relative to correct position',
@@ -329,6 +340,10 @@ const messages = {
     'order.correctPos': 'correct: {n}.',
     'order.up': 'Move up',
     'order.down': 'Move down',
+    'input.placeholder': 'Your answer',
+    'input.hint':
+      'Numbers can also be written as 8e3 or 8*10^3, with the unit after them (e.g. 8 kV).',
+    'input.accepted': 'Correct answer:',
     'set.notList': 'The file does not contain a list of questions, nothing was loaded.',
     'set.warnings':
       'The set was loaded, but some values in the file are invalid and were replaced by defaults:',
@@ -339,11 +354,13 @@ const messages = {
     'warn.answers': 'Question {n}: missing list of answers.',
     'warn.correct': 'Question {n}: "correct" must be true or false, other values count as false.',
     'warn.single': 'Question {n}: type "single" has {k} correct answers instead of one.',
+    'warn.tolerance': 'Question {n}: tolerance must be a non-negative number, using 0.',
     'warn.more': '…and {n} more.',
     'q.explanation': 'Explanation',
     'q.explanationPlaceholder': 'Why the answer is correct (optional)',
     'a.placeholder': 'Answer text',
     'a.correct': 'Correct',
+    'a.tolerance': 'Tolerance (allowed error, in the units of the answer)',
     'a.delete': 'Delete answer',
 
     'about.p1':
@@ -369,7 +386,7 @@ const messages = {
       ['Enter or Space', 'Next question'],
     ],
     'keys.note':
-      'Shortcuts are off while you type in a field (e.g. search). When a button has focus, for example after clicking it, Enter and Space press that button instead.',
+      'Shortcuts are off while you type in a field (e.g. search), except Enter in the answer field. When a button has focus, for example after clicking it, Enter and Space press that button instead.',
   },
 }
 

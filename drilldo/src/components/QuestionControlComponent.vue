@@ -28,8 +28,11 @@ function next() {
 function onKey(e) {
   if (!props.mode || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return
   const onAnswer = e.target.classList?.contains('answer')
+  // the typed answer field (InputComponent) only gives up Enter, the other keys edit the text
+  const inResponse = e.target.classList?.contains('response')
+  if (inResponse && e.key !== 'Enter') return
   // typing in a field or a focused button (grid, flag, …) keeps its own keys
-  if (!onAnswer && e.target !== document.body) return
+  if (!onAnswer && !inResponse && e.target !== document.body) return
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     const answers = [...document.querySelectorAll(".answer:not(:disabled, [aria-disabled='true'])")]
     if (!answers.length) return
