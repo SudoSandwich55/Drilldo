@@ -98,7 +98,8 @@
             "correct": true
           }
         ],
-        "explanation": "Pozor na „sen prváka“: \\((a + b)^2 = a^2 + 2ab + b^2\\), člen \\(2ab\\) nezmizí."
+        "explanation": "Pozor na „sen prváka“: \\((a + b)^2 = a^2 + 2ab + b^2\\), člen \\(2ab\\) nezmizí.",
+        "explanationImage": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMjAiIGhlaWdodD0iMjIwIiB2aWV3Qm94PSItMjAgLTIwIDIyMCAyMjAiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4KPGcgc3Ryb2tlPSIjMzMzIiBzdHJva2Utd2lkdGg9IjIiPgo8cmVjdCB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgZmlsbD0iI2NmZTNmZiIvPjxyZWN0IHg9IjEyMCIgd2lkdGg9IjgwIiBoZWlnaHQ9IjEyMCIgZmlsbD0iI2ZmZTZiMyIvPgo8cmVjdCB5PSIxMjAiIHdpZHRoPSIxMjAiIGhlaWdodD0iODAiIGZpbGw9IiNmZmU2YjMiLz48cmVjdCB4PSIxMjAiIHk9IjEyMCIgd2lkdGg9IjgwIiBoZWlnaHQ9IjgwIiBmaWxsPSIjZDRmMmQwIi8+CjwvZz4KPGcgZmlsbD0iIzIyMiI+PHRleHQgeD0iNjAiIHk9IjY2Ij5hwrI8L3RleHQ+PHRleHQgeD0iMTYwIiB5PSI2NiI+YWI8L3RleHQ+PHRleHQgeD0iNjAiIHk9IjE2NiI+YWI8L3RleHQ+PHRleHQgeD0iMTYwIiB5PSIxNjYiPmLCsjwvdGV4dD4KPHRleHQgeD0iNjAiIHk9Ii02Ij5hPC90ZXh0Pjx0ZXh0IHg9IjE2MCIgeT0iLTYiPmI8L3RleHQ+PHRleHQgeD0iLTEwIiB5PSI2NiI+YTwvdGV4dD48dGV4dCB4PSItMTAiIHk9IjE2NiI+YjwvdGV4dD48L2c+Cjwvc3ZnPg=="
       }
     ]
   },

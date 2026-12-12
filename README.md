@@ -67,6 +67,19 @@ Example: the order 2, 1, 3, 4 (first two swapped) scores 0.5 with `absolute`, 0 
 
 Sets are usually written by hand, so loading is forgiving. An unknown `type` or `grading`, a missing `number` or `answers`, a category name that isn't text, or `"correct": "true"` written as text is replaced by the default value, and the app lists every replacement after loading. A file that is not a list of questions is not loaded at all and the current set stays.
 
+## Test settings
+
+| Setting | Meaning |
+| --- | --- |
+| Categories in the test | Shown for a set with categories, all of them by default |
+| Number of questions | How many questions the test has, all of them by default |
+| Max answers shown per question | Answers are trimmed to this number, at least one correct is kept. `0` = all. Doesn't apply to `order` |
+| Shuffle question order | On by default. Off: the questions go in order of their number, so you can work through the set one by one. The answers inside a question are shuffled either way |
+| Prefer questions where I make mistakes | Questions never tested come first, then those with the most mistakes. Only for a shuffled test |
+| Evaluation | At the end of the test, or after each question with immediate feedback |
+
+After the test, the results let you review the answers, try the same questions again or practise only the ones you got wrong. Statistics (how often each question was answered correctly) are kept in the browser and can be downloaded, then loaded again on the home page.
+
 ## Keyboard shortcuts
 
 | Where | Key | Action |
