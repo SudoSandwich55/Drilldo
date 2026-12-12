@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { useRepo } from 'pinia-orm'
 import { storeToRefs } from 'pinia'
@@ -37,12 +37,38 @@ function switchSet(event) {
   }
 }
 
-function toggleTheme() {
-  const dark = store.theme
-    ? store.theme === 'dark'
-    : matchMedia('(prefers-color-scheme: dark)').matches
-  store.theme = dark ? 'light' : 'dark'
+// "⋯" menu: a popover, so the browser closes it on Esc and on a click elsewhere
+const moreButton = ref(null)
+const moreMenu = ref(null)
+// below the button, right edges aligned; the header is sticky, so fixed positioning holds
+function placeMenu(e) {
+  if (e.newState !== 'open') return
+  const r = moreButton.value.getBoundingClientRect()
+  moreMenu.value.style.top = `${r.bottom + 6}px`
+  moreMenu.value.style.right = `${document.documentElement.clientWidth - r.right}px`
 }
+function choose(action) {
+  moreMenu.value.hidePopover()
+  action()
+}
+
+// iPhone Safari has no Fullscreen API, the item stays hidden there
+const canFullscreen = document.fullscreenEnabled
+const isFullscreen = ref(!!document.fullscreenElement)
+// also catches Esc, which leaves fullscreen without the menu
+document.addEventListener('fullscreenchange', () => {
+  isFullscreen.value = !!document.fullscreenElement
+})
+function toggleFullscreen() {
+  if (document.fullscreenElement) document.exitFullscreen()
+  else document.documentElement.requestFullscreen().catch(() => {})
+}
+
+const isDark = computed(() =>
+  store.theme ? store.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches,
+)
+const toggleTheme = () => (store.theme = isDark.value ? 'light' : 'dark')
+const toggleLocale = () => (store.locale = store.locale === 'cs' ? 'en' : 'cs')
 </script>
 
 <template>
@@ -88,22 +114,6 @@ function toggleTheme() {
         <option value="__upload">{{ t('set.upload') }}</option>
       </select>
       <button
-        class="icon-button"
-        :title="t('menu.language')"
-        :aria-label="t('menu.language')"
-        @click="store.locale = store.locale === 'cs' ? 'en' : 'cs'">
-        {{ store.locale === 'cs' ? 'EN' : 'CS' }}
-      </button>
-      <button
-        class="icon-button"
-        :title="t('menu.theme')"
-        :aria-label="t('menu.theme')"
-        @click="toggleTheme()">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2v16a8 8 0 0 1 0-16z" />
-        </svg>
-      </button>
-      <button
         class="icon-button burger"
         :aria-label="t('menu.open')"
         :aria-expanded="showMobileMenu"
@@ -112,6 +122,40 @@ function toggleTheme() {
           <path
             d="M4,10h24c1.104,0,2-0.896,2-2s-0.896-2-2-2H4C2.896,6,2,6.896,2,8S2.896,10,4,10z M28,14H4c-1.104,0-2,0.896-2,2  s0.896,2,2,2h24c1.104,0,2-0.896,2-2S29.104,14,28,14z M28,22H4c-1.104,0-2,0.896-2,2s0.896,2,2,2h24c1.104,0,2-0.896,2-2  S29.104,22,28,22z" />
         </svg>
+      </button>
+      <!-- last, so it sits in the top right corner -->
+      <button
+        ref="moreButton"
+        class="icon-button"
+        popovertarget="more-menu"
+        :title="t('menu.more')"
+        :aria-label="t('menu.more')">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="5" cy="12" r="2" />
+          <circle cx="12" cy="12" r="2" />
+          <circle cx="19" cy="12" r="2" />
+        </svg>
+      </button>
+    </div>
+    <div id="more-menu" ref="moreMenu" popover class="more-menu" @beforetoggle="placeMenu">
+      <button class="more-item" @click="choose(toggleLocale)">
+        <span class="item-icon lang" aria-hidden="true">{{
+          store.locale === 'cs' ? 'EN' : 'CS'
+        }}</span>
+        {{ t('menu.language') }}
+      </button>
+      <button class="more-item" @click="choose(toggleTheme)">
+        <svg class="item-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2v16a8 8 0 0 1 0-16z" />
+        </svg>
+        {{ t(isDark ? 'menu.light' : 'menu.dark') }}
+      </button>
+      <button v-if="canFullscreen" class="more-item" @click="choose(toggleFullscreen)">
+        <svg class="item-icon outline" viewBox="0 0 24 24" aria-hidden="true">
+          <path v-if="isFullscreen" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" />
+          <path v-else d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
+        </svg>
+        {{ t(isFullscreen ? 'menu.exitFullscreen' : 'menu.fullscreen') }}
       </button>
     </div>
   </nav>
@@ -189,6 +233,52 @@ function toggleTheme() {
   height: 18px;
   fill: currentColor;
 }
+.more-menu {
+  /* undo the popover's centring, placeMenu() sets top and right */
+  inset: auto;
+  margin: 0;
+  min-width: 200px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.15);
+}
+.more-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: var(--control);
+  padding: 6px 10px;
+  border: 0;
+  border-radius: calc(var(--radius) - 4px);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.item-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+.item-icon.lang {
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+.item-icon.outline {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .set-select {
   max-width: 220px;
   height: calc(var(--control) - 4px);
@@ -213,6 +303,9 @@ function toggleTheme() {
   }
   .icon-button:hover {
     border-color: var(--primary);
+  }
+  .more-item:hover {
+    background: var(--primary-soft);
   }
 }
 
