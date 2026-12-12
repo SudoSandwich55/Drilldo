@@ -145,7 +145,7 @@ function fromStart() {
   overflow: hidden;
 }
 .seg button {
-  min-height: 44px;
+  min-height: var(--control);
   padding: 0 14px;
   border: 0;
   background: var(--surface);

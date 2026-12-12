@@ -100,8 +100,8 @@ function move(i, step) {
   gap: 4px;
 }
 .move {
-  width: 40px;
-  height: 40px;
+  width: calc(var(--control) - 4px);
+  height: calc(var(--control) - 4px);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);

@@ -85,11 +85,11 @@ function deleteAnswer() {
   gap: 4px;
 }
 .moves .button {
-  min-width: 44px;
+  min-width: var(--control);
   padding: 0;
 }
 .delete {
-  min-width: 44px;
+  min-width: var(--control);
   padding: 0;
 }
 .answer-editor input.label {

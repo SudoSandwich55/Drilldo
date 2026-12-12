@@ -62,8 +62,8 @@ a {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 44px;
-  padding: 10px 16px;
+  min-height: var(--control);
+  padding: 6px 16px;
   border: 1px solid transparent;
   border-radius: var(--radius);
   background: var(--primary);
@@ -101,8 +101,8 @@ input[type='search'],
 textarea,
 select {
   min-width: 0;
-  min-height: 44px;
-  padding: 8px 12px;
+  min-height: var(--control);
+  padding: 6px 12px;
   font: inherit;
   color: var(--text);
   background: var(--surface);
@@ -137,7 +137,7 @@ input[type='checkbox'] {
   align-items: flex-start;
   gap: 12px;
   width: 100%;
-  min-height: 48px;
+  min-height: calc(var(--control) + 4px);
   padding: 12px 14px;
   text-align: left;
   font: inherit;
@@ -214,6 +214,20 @@ input[type='checkbox'] {
 @media (hover: hover) {
   .answer:not(:disabled, [aria-disabled='true']):hover {
     border-color: var(--primary);
+  }
+}
+
+@media (pointer: fine) {
+  /* with a mouse the buttons only need to fit their text, not fill the row */
+  .button-row {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .answer {
+    padding: 9px 12px;
+  }
+  .card {
+    padding: 14px;
   }
 }
 

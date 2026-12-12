@@ -151,8 +151,8 @@ function downloadStats() {
   align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 44px;
-  padding: 8px 12px;
+  min-height: var(--control);
+  padding: 6px 12px;
   text-align: left;
   font: inherit;
   font-size: 0.95rem;

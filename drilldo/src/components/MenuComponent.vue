@@ -172,8 +172,8 @@ function toggleTheme() {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 40px;
-  height: 40px;
+  min-width: calc(var(--control) - 4px);
+  height: calc(var(--control) - 4px);
   padding: 0 10px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -191,7 +191,7 @@ function toggleTheme() {
 }
 .set-select {
   max-width: 220px;
-  height: 40px;
+  height: calc(var(--control) - 4px);
   padding: 0 10px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -213,6 +213,19 @@ function toggleTheme() {
   }
   .icon-button:hover {
     border-color: var(--primary);
+  }
+}
+
+@media (pointer: fine) {
+  .nav {
+    padding: 6px 16px;
+  }
+  .nav-items a {
+    padding: 5px 10px;
+  }
+  .brand img {
+    width: 26px;
+    height: 26px;
   }
 }
 

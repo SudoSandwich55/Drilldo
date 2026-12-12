@@ -30,7 +30,7 @@ store.showMobileMenu = false
 <style scoped>
 /* the main thing to do here, so bigger than the other buttons */
 .start .button {
-  min-height: 56px;
+  min-height: calc(var(--control) + 12px);
   font-size: 1.05rem;
 }
 </style>

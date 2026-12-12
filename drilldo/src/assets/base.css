@@ -20,6 +20,15 @@
   --on-color: light-dark(#ffffff, #0f1722);
 
   --radius: 10px;
+  /* height of buttons and fields: 44px touch targets, compact with a mouse or trackpad */
+  --control: 44px;
+}
+@media (pointer: fine) {
+  :root {
+    --control: 36px;
+    /* laptop screens are short: everything in rem gets a bit smaller */
+    font-size: 15px;
+  }
 }
 :root[data-theme='light'] {
   color-scheme: light;
@@ -52,8 +61,8 @@ body {
     Ubuntu,
     'Helvetica Neue',
     sans-serif;
-  /* 16px keeps iOS from zooming into focused inputs */
-  font-size: 16px;
+  /* 16px on touch screens keeps iOS from zooming into focused inputs */
+  font-size: 1rem;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
