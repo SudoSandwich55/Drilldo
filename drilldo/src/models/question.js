@@ -15,7 +15,8 @@ export default class QuestionModel extends Model {
       grading: this.string('absolute'), // order questions only, see GRADINGS
       category: this.string(''), // '' = no category
       answers: this.hasMany(AnswerModel, 'questionId'),
-      response: this.string(''), // typed answer of an input question in a test
+      // typed answers of an input question in a test, { field label: text }; replaced, never mutated
+      responses: this.attr({}),
       showResults: this.boolean(false),
       numCorrect: this.number(0),
       numIncorrect: this.number(0),

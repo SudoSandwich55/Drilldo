@@ -128,7 +128,7 @@ const messages = {
     'q.grading': 'Hodnocení řazení',
     'q.orderHint': 'Odpovědi zadejte ve správném pořadí, v testu se zamíchají.',
     'q.inputHint':
-      'Každá odpověď je jedna uznávaná varianta, stačí v jednom zápisu: 8000 V uzná i 8 kV, 8e3 V nebo 8*10^3 V. Jednotka se porovnává včetně velkých a malých písmen (mV není MV), text bez ohledu na ně. ± je povolená odchylka v jednotkách odpovědi.',
+      'Každá odpověď je jedna uznávaná varianta, stačí v jednom zápisu: 8000 V uzná i 8 kV, 8e3 V nebo 8*10^3 V. Jednotka se porovnává včetně velkých a malých písmen (mV není MV), text bez ohledu na ně. ± je povolená odchylka v jednotkách odpovědi. Popisek dělí odpovědi do polí (např. I = a U =): stejný popisek = varianty jednoho pole, každé pole má stejný díl bodu. Bez popisku je jedno pole.',
     'type.multi': 'Více správných odpovědí',
     'type.single': 'Jedna správná odpověď',
     'type.order': 'Seřazení',
@@ -167,6 +167,7 @@ const messages = {
     'a.placeholder': 'Text odpovědi',
     'a.correct': 'Správná',
     'a.tolerance': 'Tolerance (povolená odchylka v jednotkách odpovědi)',
+    'a.label': 'Popisek pole',
     'a.delete': 'Smazat odpověď',
 
     'about.p1':
@@ -183,6 +184,7 @@ const messages = {
       ['Mezerník', 'Zaškrtnout / odškrtnout zvýrazněnou odpověď'],
       ['← / →', 'Tlačítko Předchozí / Další'],
       ['Alt+↑ / Alt+↓', 'Seřazení: posunout zvýrazněnou položku nahoru / dolů'],
+      ['Enter', 'Otázka s více poli pro odpověď: další pole, v posledním jako níže'],
       ['Enter', 'Vyhodnocení po každé otázce: vyhodnotit otázku, dalším Enterem další otázka'],
       ['Enter', 'Vyhodnocení na konci testu: další otázka (odpovědi zůstanou uložené)'],
     ],
@@ -322,7 +324,7 @@ const messages = {
     'q.grading': 'Ordering grading',
     'q.orderHint': 'Enter the answers in the correct order, the test shuffles them.',
     'q.inputHint':
-      'Each answer is one accepted value, one notation is enough: 8000 V also accepts 8 kV, 8e3 V or 8*10^3 V. Units are case sensitive (mV is not MV), text is not. ± is the allowed error, in the units of the answer.',
+      'Each answer is one accepted value, one notation is enough: 8000 V also accepts 8 kV, 8e3 V or 8*10^3 V. Units are case sensitive (mV is not MV), text is not. ± is the allowed error, in the units of the answer. The label splits the answers into fields (e.g. I = and U =): the same label = variants of one field, each field is worth the same share of the point. No label = one field.',
     'type.multi': 'Multiple correct answers',
     'type.single': 'One correct answer',
     'type.order': 'Ordering',
@@ -361,6 +363,7 @@ const messages = {
     'a.placeholder': 'Answer text',
     'a.correct': 'Correct',
     'a.tolerance': 'Tolerance (allowed error, in the units of the answer)',
+    'a.label': 'Field label',
     'a.delete': 'Delete answer',
 
     'about.p1':
@@ -377,6 +380,7 @@ const messages = {
       ['Space', 'Select / deselect the highlighted answer'],
       ['← / →', 'Previous / Next button'],
       ['Alt+↑ / Alt+↓', 'Ordering: move the highlighted item up / down'],
+      ['Enter', 'Several answer fields: next field, in the last one as below'],
       ['Enter', 'Evaluated after each question: evaluate it, press again for the next one'],
       ['Enter', 'Evaluated at the end: next question (your answers are kept)'],
     ],

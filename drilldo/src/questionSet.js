@@ -105,6 +105,7 @@ export function normalize(data) {
       correct: a?.correct === true,
       order,
       tolerance: validTolerance(a?.tolerance) ? a.tolerance : 0,
+      label: a?.label == null ? '' : String(a.label).trim(),
     }))
     const k = answers.filter((a) => a.correct).length
     if (type === 'single' && k !== 1) warnings.push(['warn.single', { n, k }])
@@ -287,7 +288,11 @@ if (import.meta.env?.DEV) {
       ],
     },
     { category: 7, questions: [] },
-    { number: 9, type: 'input', answers: [{ text: '8 V', tolerance: 0.1 }, { tolerance: -1 }] },
+    {
+      number: 9,
+      type: 'input',
+      answers: [{ text: '8 V', tolerance: 0.1, label: ' U = ' }, { tolerance: -1 }],
+    },
   ])
   const keys = w.map(([key]) => key).join()
   console.assert(q.length === 5, 'normalize: junk item skipped')
@@ -309,6 +314,10 @@ if (import.meta.env?.DEV) {
   console.assert(
     q[4].type === 'input' && q[4].answers.map((a) => a.tolerance).join() === '0.1,0',
     'normalize: input tolerance',
+  )
+  console.assert(
+    q[4].answers.map((a) => a.label).join('|') === 'U =|',
+    "normalize: input label trimmed, none = ''",
   )
   console.assert(q[3].category === 'Elektro' && q[0].category === '', 'normalize: category')
   console.assert(categoriesOf(q).join('|') === 'Elektro|', 'categories: named first, none last')

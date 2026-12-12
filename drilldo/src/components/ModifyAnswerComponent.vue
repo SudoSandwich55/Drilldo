@@ -26,6 +26,15 @@ function deleteAnswer() {
 <template>
   <div class="answer-editor">
     <button class="button red delete" :aria-label="t('a.delete')" @click="deleteAnswer()">✕</button>
+    <!-- input questions: answers with the same label are variants of one field -->
+    <input
+      v-if="editQuestion.type === 'input'"
+      v-model.trim="answer.label"
+      class="label"
+      type="text"
+      :placeholder="t('a.label')"
+      :aria-label="t('a.label')"
+      :title="t('a.label')" />
     <input v-model="answer.text" type="text" name="title" :placeholder="t('a.placeholder')" />
     <span v-if="editQuestion.type === 'order'" class="moves">
       <button
@@ -82,6 +91,10 @@ function deleteAnswer() {
 .delete {
   min-width: 44px;
   padding: 0;
+}
+.answer-editor input.label {
+  flex: 0 1 110px;
+  min-width: 60px;
 }
 .tolerance {
   width: 90px;

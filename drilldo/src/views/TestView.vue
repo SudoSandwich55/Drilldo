@@ -52,7 +52,7 @@ if (questionRepo.all().length === 0) {
 function reset() {
   questionRepo.where('showResults', true).update({ showResults: false })
   answerRepo.where('isSelected', true).update({ isSelected: false })
-  questionRepo.where('response', (r) => r !== '').update({ response: '' })
+  questionRepo.where('type', 'input').update({ responses: {} })
 }
 reset()
 

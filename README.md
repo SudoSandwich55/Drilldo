@@ -24,7 +24,7 @@ A question has these fields:
 | --- | --- | --- |
 | `number` | yes | Number of the question, unique within the set |
 | `question` | yes | Question text. TeX works between `\\(` and `\\)` (backslashes are doubled in JSON) |
-| `answers` | yes | List of answers: `{ "text": "…", "correct": true }`. For `input`: the accepted answers `{ "text": "8000 V", "tolerance": 10 }`, see below |
+| `answers` | yes | List of answers: `{ "text": "…", "correct": true }`. For `input`: the accepted answers `{ "label": "U =", "text": "8000 V", "tolerance": 10 }`, see below |
 | `type` | no | `multi` (default), `single`, `order` or `input` |
 | `grading` | no | How an `order` question is scored, default `absolute` (see below) |
 | `explanation` | no | Explanation shown together with the correct answers |
@@ -42,7 +42,7 @@ Put questions inside `{ "category": "Name", "questions": [ … ] }` to group the
 | `multi` | Select any number of answers | Like Moodle: each selected correct answer +1/k, each selected wrong one −1/k (k = number of correct answers), between 0 and 1 |
 | `single` | Selecting an answer clears the previous one | 1 for the correct answer, otherwise 0 |
 | `order` | Put the items in order with ▲▼ or <kbd>Alt</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> | By `grading` |
-| `input` | Type the answer into a field | 1 when it matches one of the answers, otherwise 0 |
+| `input` | Type the answer into a field, or into several labelled fields | Each field is right when it matches one of its answers; the point is split evenly between the fields |
 
 For `order`, list the answers **in the correct order** and leave out `correct`. The test shuffles them and never shows them already in the correct order. The "maximum number of answers" setting doesn't apply to `order`, every step is kept.
 
@@ -53,8 +53,21 @@ Every answer in the list is accepted, `correct` doesn't apply. Like Moodle's Num
 - **A number with a unit**, e.g. `"8000 V"`: the number may be written in any notation (`8000`, `8 000`, `8e3`, `8E+3`, `8*10^3`, `8·10^3`, decimal point or comma) and the unit with any SI prefix, so `8 kV` and `0,008 MV` are right too. The unit has to match and is case sensitive, because the prefixes are (`mV` is not `MV`). A number written without a unit only accepts no unit.
 - **`tolerance`** (optional) is the allowed absolute error in the answer's units: `{ "text": "2,55 mA", "tolerance": 0.01 }` accepts 2,54 to 2,56 mA, also written as 0,00255 A.
 - **Text**, e.g. `"kuželka"`: compared regardless of case and of spaces at the ends.
+- **`label`** (optional) asks for several values in one question, e.g. a current and a voltage. Answers with the same label are variants of one field, each label makes its own field with the label in front of it, in the order the labels first appear. Each field is worth the same share of the point, so one of two right fields gives 0.5. Answers without a label make one field without a label. TeX works in the label too.
 
-Write one variant per notation only when the variants differ in something else, e.g. two acceptable results. In the editor the ± field next to each answer is the tolerance.
+```json
+{
+  "number": 9,
+  "question": "Find the current and the voltage across R2",
+  "type": "input",
+  "answers": [
+    { "label": "\\(I\\) =", "text": "40 mA" },
+    { "label": "\\(U_2\\) =", "text": "8 V" }
+  ]
+}
+```
+
+Write one variant per notation only when the variants differ in something else, e.g. two acceptable results. In the editor the field before each answer is the label and the ± field after it is the tolerance.
 
 ### Grading of `order` questions
 
@@ -99,6 +112,7 @@ After the test, the results let you review the answers, try the same questions a
 | Test | <kbd>Space</kbd> | Select / deselect the highlighted answer |
 | Test, Explore one by one | <kbd>←</kbd> / <kbd>→</kbd> | Previous / Next button |
 | Test, ordering question | <kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>Alt</kbd>+<kbd>↓</kbd> | Move the highlighted item up / down |
+| Test, question with several answer fields | <kbd>Enter</kbd> | Next field; in the last one Enter works as below |
 | Test, evaluated after each question | <kbd>Enter</kbd> | Evaluate the question, press again for the next one |
 | Test, evaluated at the end | <kbd>Enter</kbd> | Next question (your answers are kept) |
 | Explore, one by one | <kbd>Enter</kbd> or <kbd>Space</kbd> | Next question |

@@ -138,10 +138,25 @@ export function matches(response, answer, tolerance = 0) {
   )
 }
 
-// typed answer: right when it matches any of the accepted answers; an empty one never is,
+// input question fields: [label, accepted answers], in order of first appearance;
+// answers without a label make the one unlabelled field
+export function fieldsOf(answers) {
+  const fields = new Map()
+  answers.forEach((a) => fields.set(a.label ?? '', [...(fields.get(a.label ?? '') ?? []), a]))
+  return [...fields]
+}
+
+// a field is right when it matches any of its answers; an empty one never is,
 // even against an empty answer row left in the editor
-export const scoreInput = (answers, response) =>
-  response.trim() && answers.some((a) => matches(response, a.text, a.tolerance)) ? 1 : 0
+export const fieldRight = (accepted, response = '') =>
+  response.trim() !== '' && accepted.some((a) => matches(response, a.text, a.tolerance))
+
+// responses: { label: typed text }; each field is worth the same share of the point
+export function scoreInput(answers, responses) {
+  const fields = fieldsOf(answers)
+  if (!fields.length) return 0
+  return fields.filter(([label, list]) => fieldRight(list, responses[label])).length / fields.length
+}
 
 const isSelected = (a) => useRepo(AnswerModel).find(a.id)?.isSelected
 
@@ -158,12 +173,12 @@ export function points(question) {
   return score(question.answers, isSelected)
 }
 // the typed answer of an input question, kept in the repo like isSelected
-export const responseOf = (question) => useRepo(QuestionModel).find(question.id)?.response ?? ''
+export const responseOf = (question) => useRepo(QuestionModel).find(question.id)?.responses ?? {}
 export const answered = (question) =>
   question.type === 'order'
     ? useViewerStore().reordered.includes(question.id)
     : question.type === 'input'
-      ? responseOf(question).trim() !== ''
+      ? Object.values(responseOf(question)).some((r) => r.trim() !== '')
       : question.answers.some(isSelected)
 export const isEvaluated = (question) => useRepo(QuestionModel).find(question.id)?.showResults
 export const grade = (p) => (p >= 0.999 ? 'full' : p > 0 ? 'part' : 'zero')
@@ -253,9 +268,24 @@ if (import.meta.env?.DEV) {
   console.assert(matches('  ohmův  ZÁKON ', 'Ohmův zákon'), 'input: text, case and spaces')
   console.assert(!matches('Ohm', 'Ohmův zákon') && !matches('', '8 V'), 'input: text differs')
   console.assert(
-    scoreInput([{ text: '1 A' }, { text: '2 A' }], '2000 mA') === 1,
+    scoreInput([{ text: '1 A' }, { text: '2 A' }], { '': '2000 mA' }) === 1,
     'input: any answer',
   )
-  console.assert(scoreInput([{ text: '' }], ' ') === 0, 'input: empty is never right')
+  console.assert(scoreInput([{ text: '' }], { '': ' ' }) === 0, 'input: empty is never right')
+  const two = [
+    { label: 'I =', text: '1 A' },
+    { label: 'U =', text: '2 V' },
+    { label: 'U =', text: '3 V' },
+  ]
+  console.assert(
+    fieldsOf(two)
+      .map(([l, list]) => l + list.length)
+      .join() === 'I =1,U =2',
+    'fields',
+  )
+  console.assert(scoreInput(two, { 'I =': '1000 mA', 'U =': '3 V' }) === 1, 'fields: all right')
+  console.assert(scoreInput(two, { 'I =': '1 A', 'U =': '5 V' }) === 0.5, 'fields: one right')
+  console.assert(scoreInput(two, { 'U =': '2 V' }) === 0.5, 'fields: one empty')
+  console.assert(scoreInput([], {}) === 0, 'fields: no answers')
   console.assert(close(scoreOrder([3, 2, 1, 0], 'relativeToCorrect'), 4 / 12), 'order: reversed')
 }
