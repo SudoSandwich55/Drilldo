@@ -93,27 +93,39 @@ Sets are usually written by hand, so loading is forgiving. An unknown `type` or 
 
 ## Test settings
 
+A test always shuffles its questions and their answers. To go through the set in order, use [Practice](#practice) without FSRS.
+
 | Setting | Meaning |
 | --- | --- |
 | Categories in the test | Shown for a set with categories, all of them by default |
 | Number of questions | How many questions the test has, all of them by default |
 | Max answers shown per question | Answers are trimmed to this number, at least one correct is kept. `0` = all. Doesn't apply to `order` and `input` |
-| Shuffle question order | On by default. Off: the questions go in order of their number, so you can work through the set one by one. The answers inside a question are shuffled either way |
-| Prefer questions where I make mistakes | Questions never tested come first, then those with the most mistakes. Only for a shuffled test |
+| Prefer questions where I make mistakes | Questions never tested come first, then those with the most mistakes |
 | Evaluation | At the end of the test, or after each question with immediate feedback |
 
 After the test, the results let you review the answers, try the same questions again or practise only the ones you got wrong. Statistics (how often each question was answered correctly) are kept in the browser and can be downloaded, then loaded again on the home page.
+
+## Practice
+
+Explore has three views: **List** and **One by one** show the questions with their correct answers, **Practice** hides them like a test where nothing is at stake. You answer, press *Evaluate*, see whether it was right together with the explanation, and go on. Answers are shuffled and each question starts clean every time it comes up. Search and the category filter apply to practice too. The answers count in the statistics, just like in a test, and the statistics decide which new questions FSRS asks first.
+
+| Spaced repetition (FSRS) | Which question comes next |
+| --- | --- |
+| On (default) | [FSRS](https://github.com/open-spaced-repetition/ts-fsrs) schedules every question by your answers: a wrong answer comes back in minutes, a partly right one a little later, a right one after hours and then days. Due questions come first, the most overdue first, then new ones, those with the most mistakes in the statistics first. With nothing due you keep practising ahead. Above the question you see how many are due and how many are new, after evaluating when the question comes back |
+| Off | The questions go in order of their number, round and round, from where browsing one by one stopped |
+
+The schedule is kept in the browser for each set, by question number.
 
 ## Keyboard shortcuts
 
 | Where | Key | Action |
 | --- | --- | --- |
-| Test | <kbd>↑</kbd> / <kbd>↓</kbd> | Move between the answers |
-| Test | <kbd>Space</kbd> | Select / deselect the highlighted answer |
-| Test, Explore one by one | <kbd>←</kbd> / <kbd>→</kbd> | Previous / Next button |
+| Test, practice | <kbd>↑</kbd> / <kbd>↓</kbd> | Move between the answers |
+| Test, practice | <kbd>Space</kbd> | Select / deselect the highlighted answer |
+| Test, practice, Explore one by one | <kbd>←</kbd> / <kbd>→</kbd> | Previous / Next button |
 | Test, ordering question | <kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>Alt</kbd>+<kbd>↓</kbd> | Move the highlighted item up / down |
 | Test, question with several answer fields | <kbd>Enter</kbd> | Next field; in the last one Enter works as below |
-| Test, evaluated after each question | <kbd>Enter</kbd> | Evaluate the question, press again for the next one |
+| Test evaluated after each question, practice | <kbd>Enter</kbd> | Evaluate the question, press again for the next one |
 | Test, evaluated at the end | <kbd>Enter</kbd> | Next question (your answers are kept) |
 | Explore, one by one | <kbd>Enter</kbd> or <kbd>Space</kbd> | Next question |
 

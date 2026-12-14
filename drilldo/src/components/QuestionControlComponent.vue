@@ -6,17 +6,21 @@ import { evaluate, isEvaluated } from '@/scoring'
 import { t } from '@/i18n'
 
 // mode: none = editor (slider only), 'browse' = explore one by one, 'each' = evaluate per question,
-// 'end' = submit at the end, 'review' = browsing a finished test
+// 'end' = submit at the end, 'review' = browsing a finished test, 'practice' = explore with hidden
+// answers, 'srs' = the same with FSRS picking the next question (no going back, no slider)
 const props = defineProps(['mode'])
-const emit = defineEmits(['finish', 'results'])
+const emit = defineEmits(['finish', 'results', 'check', 'next'])
 const store = useViewerStore()
 const { index, questions } = storeToRefs(store)
 
 const current = computed(() => questions.value[index.value])
 const isLast = computed(() => index.value === questions.value.length - 1)
 const currentEvaluated = computed(() => isEvaluated(current.value))
+// practice: the parent evaluates (FSRS records it) and picks the next question
+const practising = computed(() => props.mode === 'practice' || props.mode === 'srs')
 
 function next() {
+  if (practising.value) return emit(currentEvaluated.value ? 'next' : 'check')
   if (props.mode === 'each' && !currentEvaluated.value) evaluate(current.value, true)
   else if (props.mode === 'each' && isLast.value) emit('finish')
   else store.next()
@@ -44,14 +48,14 @@ function onKey(e) {
     answers[Math.min(Math.max(to, 0), answers.length - 1)].focus()
   } else if (e.key === 'ArrowLeft') {
     e.preventDefault()
-    store.previous()
+    if (props.mode !== 'srs') store.previous()
   } else if (
     e.key === 'ArrowRight' ||
     e.key === 'Enter' ||
     (e.key === ' ' && props.mode === 'browse')
   ) {
     e.preventDefault() // also stops Enter from toggling the focused answer
-    if (props.mode === 'each' || !isLast.value) next()
+    if (props.mode === 'each' || practising.value || !isLast.value) next()
   }
 }
 onMounted(() => window.addEventListener('keydown', onKey))
@@ -63,7 +67,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
     <!-- arrows last, so they sit at the very bottom in every mode -->
     <div v-if="mode && mode !== 'browse'" class="button-row">
       <!-- disabled rather than hidden, so the bar keeps its height -->
-      <template v-if="mode === 'each'">
+      <button
+        v-if="practising"
+        class="button light"
+        :disabled="currentEvaluated"
+        @click="emit('check')">
+        {{ t('ctrl.results') }}
+      </button>
+      <template v-else-if="mode === 'each'">
         <button class="button light" :disabled="currentEvaluated" @click="evaluate(current, true)">
           {{ t('ctrl.results') }}
         </button>
@@ -78,14 +89,15 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
     </div>
     <div class="controls-container">
       <button
-        v-if="mode"
+        v-if="mode && mode !== 'srs'"
         class="button light"
         :disabled="index === 0"
         :aria-label="t('ctrl.previous')"
         @click="store.previous()">
         ‹ <span class="label">{{ t('ctrl.previous') }}</span>
       </button>
-      <div class="slider-container">
+      <div v-if="mode === 'srs'" class="slider-container" />
+      <div v-else class="slider-container">
         <input
           v-model.number="store.index"
           class="slider"
@@ -99,7 +111,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       <button
         v-if="mode"
         class="button"
-        :disabled="mode !== 'each' && isLast"
+        :disabled="mode !== 'each' && !practising && isLast"
         :aria-label="t('ctrl.next')"
         @click="next()">
         <span class="label">{{ t('ctrl.next') }}</span> ›

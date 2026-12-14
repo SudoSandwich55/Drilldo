@@ -244,3 +244,22 @@ input[type='checkbox'] {
     transition: none !important;
   }
 }
+
+/* result of one question, in the test and in practice */
+.feedback {
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  font-weight: 600;
+}
+.feedback.full {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.feedback.part {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+.feedback.zero {
+  background: var(--danger-soft);
+  color: var(--danger);
+}

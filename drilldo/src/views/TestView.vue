@@ -11,7 +11,7 @@ import QuestionControlComponent from '../components/QuestionControlComponent.vue
 import QuestionGrid from '../components/QuestionGrid.vue'
 import TestResults from '../components/TestResults.vue'
 import router from '../router/index'
-import { shuffle } from '@/utils'
+import { shuffle, shuffleAnswers } from '@/utils'
 import { answered, evaluate, formatPoints, grade, isEvaluated, points } from '@/scoring'
 import { t } from '@/i18n'
 import { categoriesOf } from '@/questionSet'
@@ -37,9 +37,6 @@ const questionNumber = ref(pool.value.length)
 watch(pool, (p) => (questionNumber.value = p.length))
 const maxAnswerNumber = ref(4)
 const weightedSorting = ref(true)
-// off: questions go in their file order, e.g. to work through the set in order
-const shuffleQuestions = ref(true)
-const byNumber = (a, b) => a.number - b.number
 // 'setup' | 'run' | 'results'; a finished test is reviewed in 'run' with every question evaluated
 const phase = ref('setup')
 const finished = ref(false)
@@ -64,33 +61,12 @@ const feedback = computed(() => {
   return { grade: grade(p), points: formatPoints(p, store.locale) }
 })
 
-// a fresh run over the given questions: shuffled (or numbered) order, shuffled answers, answer count trimmed
+// a fresh run over the given questions: shuffled order, shuffled answers, answer count trimmed
 function startRun(ids) {
   reset()
   const found = questionRepo.with('answers').find(ids)
-  const list = shuffleQuestions.value ? shuffle(found) : found.sort(byNumber)
-  list.forEach(function (question) {
-    if (question.type === 'input') return // its answers are the accepted values, never shown
-    shuffle(question.answers)
-
-    if (question.type === 'order') {
-      // a shuffle that happens to be the correct order would give the point away
-      while (question.answers.length > 1 && question.answers.every((a, i) => a.order === i)) {
-        shuffle(question.answers)
-      }
-      return // every step of an order question is needed, so no trimming
-    }
-
-    // keep only the desired number of answers, with at least one correct if the question has any
-    const max = maxAnswerNumber.value
-    if (max > 0 && max < question.answers.length) {
-      let tempAnswers = question.answers.slice(0, max)
-      while (question.answers.some((a) => a.correct) && !tempAnswers.some((a) => a.correct)) {
-        tempAnswers = shuffle([...question.answers]).slice(0, max)
-      }
-      question.answers = tempAnswers
-    }
-  })
+  const list = shuffle(found)
+  list.forEach((question) => shuffleAnswers(question, maxAnswerNumber.value))
   questions.value = list
   store.flagged = []
   store.reordered = []
@@ -99,11 +75,10 @@ function startRun(ids) {
   phase.value = 'run'
 }
 
+// always shuffled; to go through the set in order there is practice without FSRS (Explore)
 function testSetup() {
-  const testQuestions = shuffleQuestions.value
-    ? shuffle([...pool.value])
-    : [...pool.value].sort(byNumber)
-  if (shuffleQuestions.value && weightedSorting.value) {
+  const testQuestions = shuffle([...pool.value])
+  if (weightedSorting.value) {
     // sort is stable, so ties keep the random order from the shuffle above
     testQuestions.sort((a, b) => {
       const aTried = a.numIncorrect + a.numCorrect
@@ -185,13 +160,8 @@ function validateAnswerNumber() {
         <input v-model="maxAnswerNumber" type="number" @input="validateAnswerNumber()" />
       </label>
       <label class="field">
-        <span>{{ t('test.shuffle') }}</span>
-        <input v-model="shuffleQuestions" type="checkbox" />
-      </label>
-      <!-- preferring weak questions reorders them, so it only applies to a shuffled test -->
-      <label class="field" :class="{ disabled: !shuffleQuestions }">
         <span>{{ t('test.weighted') }}</span>
-        <input v-model="weightedSorting" type="checkbox" :disabled="!shuffleQuestions" />
+        <input v-model="weightedSorting" type="checkbox" />
       </label>
       <label class="field">
         <span>{{ t('test.evalMode') }}</span>
@@ -299,27 +269,6 @@ function validateAnswerNumber() {
 }
 .flag.on svg {
   fill: currentColor;
-}
-.feedback {
-  padding: 10px 14px;
-  border-radius: var(--radius);
-  font-weight: 600;
-}
-.feedback.full {
-  background: var(--success-soft);
-  color: var(--success);
-}
-.feedback.part {
-  background: var(--warning-soft);
-  color: var(--warning);
-}
-.feedback.zero {
-  background: var(--danger-soft);
-  color: var(--danger);
-}
-.field.disabled {
-  color: var(--muted);
-  cursor: default;
 }
 .field input[type='checkbox'] {
   margin: 0 8px;

@@ -5,19 +5,21 @@ import { useRepo } from 'pinia-orm'
 import { useViewerStore } from '@/stores/viewer'
 
 import QuestionModel from '../models/question'
+import AnswerModel from '../models/answer'
 import QuestionComponent from '../components/QuestionComponent.vue'
 import QuestionControlComponent from '../components/QuestionControlComponent.vue'
 import router from '../router/index'
 import { t } from '@/i18n'
 import { categoriesOf } from '@/questionSet'
+import { evaluate, formatPoints, grade, isEvaluated, points } from '@/scoring'
+import { shuffleAnswers } from '@/utils'
+import { cardsOf, dueAt, isDue, pickNext, review, untilText } from '@/srs'
 
 const questionRepo = useRepo(QuestionModel)
+const answerRepo = useRepo(AnswerModel)
 const store = useViewerStore()
 
-questionRepo.where('showResults', false).update({ showResults: true })
-
 store.showMobileMenu = false
-store.viewMode = true
 
 if (questionRepo.all().length === 0) {
   router.push('/')
@@ -58,19 +60,90 @@ const savedIndex = () =>
   )
 const atStart = computed(() => !saved.value || saved.value === list.value[0]?.number)
 
-// one-by-one view pages through the search results with the shared controls
+// one-by-one view and practice page through the search results with the shared controls
 const { questions, index } = storeToRefs(store)
+const practice = computed(() => store.exploreView === 'practice')
+const current = computed(() => questions.value[index.value])
+
+// practice: each question shown is a fresh attempt (nothing picked or typed, answers shuffled);
+// the copy goes into store.questions, where the controls and order questions work with it
+const attemptNo = ref(0)
+function attempt(i) {
+  const id = list.value[i].id
+  answerRepo.where('questionId', id).update({ isSelected: false })
+  questionRepo.save({ id, showResults: false, responses: {} })
+  store.reordered = store.reordered.filter((x) => x !== id)
+  const copy = questionRepo.with('answers').find(id)
+  shuffleAnswers(copy)
+  questions.value[i] = copy
+  attemptNo.value++
+}
+// the index watch below starts the attempt, staying on the same index needs it done here
+function show(i) {
+  if (i === index.value) attempt(i)
+  else index.value = i
+}
+// without FSRS in order from where browsing stopped, round and round; with it FSRS picks
+function practiseNext(first = false) {
+  const l = list.value
+  if (!l.length) return
+  if (!store.useSrs) return show(first ? savedIndex() : (index.value + 1) % l.length)
+  show(l.indexOf(pickNext(l, cardsOf(), new Date(), first ? null : l[index.value].id)))
+}
+function check() {
+  const q = current.value
+  if (isEvaluated(q)) return
+  evaluate(q, true)
+  if (store.useSrs) review(q, points(q))
+}
+const feedback = computed(() => {
+  const q = current.value
+  if (!practice.value || !q || !isEvaluated(q)) return null
+  const p = points(q)
+  const card = store.useSrs && cardsOf()[q.number]
+  return {
+    grade: grade(p),
+    points: formatPoints(p, store.locale),
+    due: card ? untilText(dueAt(card), store.locale) : '',
+  }
+})
+const queue = computed(() => {
+  const cards = cardsOf()
+  const now = new Date()
+  return {
+    due: list.value.filter((q) => isDue(cards[q.number], now)).length,
+    fresh: list.value.filter((q) => !cards[q.number]).length,
+  }
+})
+
+// sync: the attempt must be ready before the question renders, or its answers would flash;
+// declared before the watch below, which already moves the index
 watch(
-  list,
-  (l) => {
-    questions.value = l
-    index.value = savedIndex()
+  index,
+  (i) => {
+    if (!list.value[i]) return
+    if (store.exploreView === 'single' || (practice.value && !store.useSrs))
+      saved.value = list.value[i].number
+    if (practice.value) attempt(i)
+  },
+  { flush: 'sync' },
+)
+watch(
+  [list, () => store.exploreView, () => store.useSrs],
+  () => {
+    store.viewMode = !practice.value
+    if (practice.value) {
+      questions.value = [...list.value] // attempts replace items, list must stay as it is
+      practiseNext(true)
+    } else {
+      // browsing shows every question with its correct answers
+      questionRepo.where('showResults', false).update({ showResults: true })
+      questions.value = list.value
+      index.value = savedIndex()
+    }
   },
   { immediate: true },
 )
-watch(index, (i) => {
-  if (!store.exploreAsList && list.value[i]) saved.value = list.value[i].number
-})
 
 function fromStart() {
   saved.value = list.value[0]?.number
@@ -98,24 +171,52 @@ function fromStart() {
         </option>
       </select>
       <div class="seg" role="group" :aria-label="t('explore.view')">
-        <button :aria-pressed="store.exploreAsList" @click="store.exploreAsList = true">
-          {{ t('explore.list') }}
-        </button>
-        <button :aria-pressed="!store.exploreAsList" @click="store.exploreAsList = false">
-          {{ t('explore.single') }}
+        <button
+          v-for="v in ['list', 'single', 'practice']"
+          :key="v"
+          :aria-pressed="store.exploreView === v"
+          @click="store.exploreView = v">
+          {{ t('explore.' + v) }}
         </button>
       </div>
+      <label v-if="practice" class="srs" :title="t('practice.srsHint')">
+        <input v-model="store.useSrs" type="checkbox" />
+        {{ t('practice.srs') }}
+      </label>
       <button
-        v-if="!store.exploreAsList"
+        v-if="store.exploreView === 'single' || (practice && !store.useSrs)"
         class="button light"
         :disabled="atStart"
         @click="fromStart()">
         {{ t('explore.fromStart') }}
       </button>
     </div>
-    <p class="muted" aria-live="polite">{{ t('explore.count') }} {{ list.length }}</p>
-    <template v-if="store.exploreAsList">
+    <p class="muted" aria-live="polite">
+      {{ t('explore.count') }} {{ list.length }}
+      <template v-if="practice && store.useSrs">
+        · {{ t('practice.queue').replace('{due}', queue.due).replace('{fresh}', queue.fresh) }}
+      </template>
+    </p>
+    <p v-if="practice && store.useSrs && list.length && !queue.due && !queue.fresh" class="muted">
+      {{ t('practice.ahead') }}
+    </p>
+    <template v-if="store.exploreView === 'list'">
       <QuestionComponent v-for="q in list" :key="q.id" :question="q" />
+    </template>
+    <template v-else-if="practice && current">
+      <!-- a new key per attempt, so the same question asked again starts clean -->
+      <QuestionComponent :key="attemptNo" :question="current" />
+      <p v-if="feedback" class="feedback" :class="feedback.grade">
+        {{ t('feedback.' + feedback.grade) }},
+        {{ t('feedback.points').replace('{p}', feedback.points) }}
+        <template v-if="feedback.due">
+          · {{ t('practice.again').replace('{when}', feedback.due) }}
+        </template>
+      </p>
+      <QuestionControlComponent
+        :mode="store.useSrs ? 'srs' : 'practice'"
+        @check="check()"
+        @next="practiseNext()" />
     </template>
     <template v-else-if="list[index]">
       <QuestionComponent :key="list[index].id" :question="list[index]" />
@@ -134,7 +235,15 @@ function fromStart() {
 .toolbar select {
   flex: 0 0 auto;
 }
-.toolbar input {
+.srs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.toolbar input[type='search'] {
   flex: 1;
   min-width: 200px;
 }

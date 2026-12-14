@@ -15,7 +15,9 @@ export const useViewerStore = defineStore(
     const uploadedSets = ref([]) // [{ source, lastUsed }], contents live in IndexedDB
     const locale = ref('cs')
     const theme = ref('') // '' = follow system
-    const exploreAsList = ref(true)
+    const exploreView = ref('list') // 'list' | 'single' | 'practice'
+    const useSrs = ref(true) // practice: FSRS picks the questions, otherwise they go in order
+    const srsCards = ref({}) // { [source]: { [question number]: FSRS card } }, see srs.js
     const exploreCategory = ref(null) // null = all categories
     const explorePos = ref({}) // { [source]: question number } where browsing stopped
     const flagged = ref([]) // ids of questions flagged in the current test
@@ -50,7 +52,9 @@ export const useViewerStore = defineStore(
       locale,
       theme,
       evalAtEnd,
-      exploreAsList,
+      exploreView,
+      useSrs,
+      srsCards,
       exploreCategory,
       explorePos,
       flagged,
