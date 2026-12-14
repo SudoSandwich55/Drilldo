@@ -161,6 +161,14 @@ function fromStart() {
         type="search"
         :placeholder="t('explore.search')"
         :aria-label="t('explore.search')" />
+      <!-- right after the search, so showing it only narrows the search and the rest stays put -->
+      <button
+        v-if="store.exploreView === 'single' || (practice && !store.useSrs)"
+        class="button light"
+        :disabled="atStart"
+        @click="fromStart()">
+        {{ t('explore.fromStart') }}
+      </button>
       <select
         v-if="categories.length"
         v-model="store.exploreCategory"
@@ -183,13 +191,6 @@ function fromStart() {
         <input v-model="store.useSrs" type="checkbox" />
         {{ t('practice.srs') }}
       </label>
-      <button
-        v-if="store.exploreView === 'single' || (practice && !store.useSrs)"
-        class="button light"
-        :disabled="atStart"
-        @click="fromStart()">
-        {{ t('explore.fromStart') }}
-      </button>
     </div>
     <p class="muted" aria-live="polite">
       {{ t('explore.count') }} {{ list.length }}
