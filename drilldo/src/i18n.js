@@ -70,6 +70,11 @@ const messages = {
     'practice.queue': 'K opakování: {due}, nových: {fresh}',
     'practice.ahead': 'Teď není nic k opakování, procvičujete dopředu.',
     'practice.again': 'znovu {when}',
+    'practice.reset': 'Resetovat plán FSRS',
+    'stats.reset': 'Resetovat statistiky',
+    'stats.resetConfirm':
+      'Vynulovat statistiky této sady (kolikrát byla otázka správně a špatně)? Plán FSRS zůstane.',
+    'practice.resetConfirm': 'Smazat plán opakování této sady a začít znovu? Statistiky zůstanou.',
     'grid.title': 'Přehled otázek',
     'grid.answered': '(zodpovězeno {a} z {n})',
     'grid.question': 'Otázka',
@@ -278,6 +283,12 @@ const messages = {
     'practice.queue': 'Due: {due}, new: {fresh}',
     'practice.ahead': 'Nothing is due now, you are practising ahead.',
     'practice.again': 'again {when}',
+    'practice.reset': 'Reset FSRS schedule',
+    'stats.reset': 'Reset statistics',
+    'stats.resetConfirm':
+      'Zero the statistics of this set (how often each question was right and wrong)? The FSRS schedule stays.',
+    'practice.resetConfirm':
+      'Delete the repetition schedule of this set and start over? Statistics stay.',
     'grid.title': 'Questions overview',
     'grid.answered': '({a} of {n} answered)',
     'grid.question': 'Question',

@@ -103,7 +103,7 @@ A test always shuffles its questions and their answers. To go through the set in
 | Prefer questions where I make mistakes | Questions never tested come first, then those with the most mistakes |
 | Evaluation | At the end of the test, or after each question with immediate feedback |
 
-After the test, the results let you review the answers, try the same questions again or practise only the ones you got wrong. Statistics (how often each question was answered correctly) are kept in the browser and can be downloaded, then loaded again on the home page.
+After the test, the results let you review the answers, try the same questions again or practise only the ones you got wrong. Statistics (how often each question was answered correctly) are kept in the browser and can be downloaded, then loaded again on the home page. *Reset statistics* in the ⋯ menu zeroes them for the loaded set.
 
 ## Practice
 
@@ -114,7 +114,7 @@ Explore has three views: **List** and **One by one** show the questions with the
 | On (default) | [FSRS](https://github.com/open-spaced-repetition/ts-fsrs) schedules every question by your answers: a wrong answer comes back in minutes, a partly right one a little later, a right one after hours and then days. Due questions come first, the most overdue first, then new ones, those with the most mistakes in the statistics first. With nothing due you keep practising ahead. Above the question you see how many are due and how many are new, after evaluating when the question comes back |
 | Off | The questions go in order of their number, round and round, from where browsing one by one stopped |
 
-The schedule is kept in the browser for each set, by question number.
+The schedule is kept in the browser for each set, by question number. *Reset FSRS schedule* in the ⋯ menu starts the set's schedule over, for example before an exam or after the questions were renumbered. The statistics stay.
 
 ## Keyboard shortcuts
 

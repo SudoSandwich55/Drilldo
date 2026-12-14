@@ -8,6 +8,7 @@ import { useViewerStore } from '@/stores/viewer'
 import Question from '../models/question'
 import { t } from '@/i18n'
 import { builtinSets, loadBuiltin, loadUploaded } from '@/questionSet'
+import { cardsOf } from '@/srs'
 
 const store = useViewerStore()
 const questionRepo = useRepo(Question)
@@ -68,6 +69,19 @@ const isDark = computed(() =>
   store.theme ? store.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches,
 )
 const toggleTheme = () => (store.theme = isDark.value ? 'light' : 'dark')
+// both only for the loaded set; each keeps the other
+const hasCards = computed(() => Object.keys(cardsOf()).length > 0)
+const hasStats = computed(() => questionRepo.all().some((q) => q.numCorrect || q.numIncorrect))
+function resetSrs() {
+  if (confirm(t('practice.resetConfirm')))
+    store.srsCards = { ...store.srsCards, [store.source]: {} }
+}
+function resetStats() {
+  if (confirm(t('stats.resetConfirm')))
+    questionRepo
+      .where((q) => q.numCorrect || q.numIncorrect)
+      .update({ numCorrect: 0, numIncorrect: 0 })
+}
 const toggleLocale = () => (store.locale = store.locale === 'cs' ? 'en' : 'cs')
 </script>
 
@@ -157,6 +171,21 @@ const toggleLocale = () => (store.locale = store.locale === 'cs' ? 'en' : 'cs')
         </svg>
         {{ t(isFullscreen ? 'menu.exitFullscreen' : 'menu.fullscreen') }}
       </button>
+      <template v-if="store.source">
+        <hr />
+        <button class="more-item" :disabled="!hasCards" @click="choose(resetSrs)">
+          <svg class="item-icon outline" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4" />
+          </svg>
+          {{ t('practice.reset') }}
+        </button>
+        <button class="more-item" :disabled="!hasStats" @click="choose(resetStats)">
+          <svg class="item-icon outline" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+          </svg>
+          {{ t('stats.reset') }}
+        </button>
+      </template>
     </div>
   </nav>
 </template>
@@ -261,6 +290,15 @@ const toggleLocale = () => (store.locale = store.locale === 'cs' ? 'en' : 'cs')
   text-align: left;
   cursor: pointer;
 }
+.more-item:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.more-menu hr {
+  margin: 4px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
 .item-icon {
   flex: none;
   width: 14px;
@@ -305,7 +343,7 @@ const toggleLocale = () => (store.locale = store.locale === 'cs' ? 'en' : 'cs')
   .icon-button:hover {
     border-color: var(--primary);
   }
-  .more-item:hover {
+  .more-item:hover:not(:disabled) {
     background: var(--primary-soft);
   }
 }
