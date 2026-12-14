@@ -238,6 +238,7 @@ const toggleLocale = () => (store.locale = store.locale === 'cs' ? 'en' : 'cs')
 }
 .nav-actions {
   display: flex;
+  align-items: center;
   gap: 6px;
   margin-left: auto;
 }
@@ -320,6 +321,8 @@ const toggleLocale = () => (store.locale = store.locale === 'cs' ? 'en' : 'cs')
 }
 .set-select {
   max-width: 220px;
+  /* same height as the buttons next to it, the global select min-height would win */
+  min-height: 0;
   height: calc(var(--control) - 4px);
   padding: 0 10px;
   border: 1px solid var(--border);
