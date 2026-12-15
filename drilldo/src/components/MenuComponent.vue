@@ -7,7 +7,7 @@ import { storeToRefs } from 'pinia'
 import { useViewerStore } from '@/stores/viewer'
 import Question from '../models/question'
 import { t } from '@/i18n'
-import { builtinSets, loadBuiltin, loadUploaded } from '@/questionSet'
+import { builtinSets, loadBuiltin, loadUploaded, deleteSet } from '@/questionSet'
 import { cardsOf } from '@/srs'
 
 const store = useViewerStore()
@@ -81,6 +81,14 @@ function resetStats() {
     questionRepo
       .where((q) => q.numCorrect || q.numIncorrect)
       .update({ numCorrect: 0, numIncorrect: 0 })
+}
+// built-in sets come with the app, only uploaded ones can be deleted
+const isBuiltin = computed(() => builtinSets.value.some((s) => s.source === store.source))
+function removeSet() {
+  if (confirm(t('set.deleteConfirm').replace('{name}', store.source))) {
+    deleteSet()
+    router.push('/')
+  }
 }
 const toggleLocale = () => (store.locale = store.locale === 'cs' ? 'en' : 'cs')
 </script>
@@ -184,6 +192,12 @@ const toggleLocale = () => (store.locale = store.locale === 'cs' ? 'en' : 'cs')
             <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
           </svg>
           {{ t('stats.reset') }}
+        </button>
+        <button v-if="!isBuiltin" class="more-item" @click="choose(removeSet)">
+          <svg class="item-icon outline" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+          </svg>
+          {{ t('set.delete') }}
         </button>
       </template>
     </div>

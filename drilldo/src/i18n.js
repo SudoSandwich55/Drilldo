@@ -72,6 +72,9 @@ const messages = {
     'practice.again': 'znovu {when}',
     'practice.reset': 'Resetovat plán FSRS',
     'stats.reset': 'Resetovat statistiky',
+    'set.delete': 'Smazat sadu',
+    'set.deleteConfirm':
+      'Smazat sadu „{name}“ z prohlížeče, včetně jejích statistik a plánu FSRS? Nejde to vrátit.',
     'stats.resetConfirm':
       'Vynulovat statistiky této sady (kolikrát byla otázka správně a špatně)? Plán FSRS zůstane.',
     'practice.resetConfirm': 'Smazat plán opakování této sady a začít znovu? Statistiky zůstanou.',
@@ -285,6 +288,9 @@ const messages = {
     'practice.again': 'again {when}',
     'practice.reset': 'Reset FSRS schedule',
     'stats.reset': 'Reset statistics',
+    'set.delete': 'Delete set',
+    'set.deleteConfirm':
+      'Delete the set "{name}" from this browser, including its statistics and FSRS schedule? This cannot be undone.',
     'stats.resetConfirm':
       'Zero the statistics of this set (how often each question was right and wrong)? The FSRS schedule stays.',
     'practice.resetConfirm':

@@ -219,6 +219,25 @@ function forget(source) {
   store.uploadedSets = store.uploadedSets.filter((s) => s.source !== source)
 }
 
+// removes the loaded set with everything kept about it: questions, stats, FSRS plan, browsing position
+export async function deleteSet() {
+  const store = useViewerStore()
+  const source = store.source
+  const without = (o) => Object.fromEntries(Object.entries(o).filter(([k]) => k !== source))
+  flush()
+  store.source = ''
+  store.statsLoaded = false
+  store.savedStats = without(store.savedStats)
+  store.srsCards = without(store.srsCards)
+  store.explorePos = without(store.explorePos)
+  forget(source)
+  try {
+    await idb('readwrite', (sets) => sets.delete(source))
+  } catch (e) {
+    console.log(`Error: ${e}`)
+  }
+}
+
 // keep an uploaded set; when it doesn't fit, offer to drop the least recently used ones
 async function keepUploaded(data, source) {
   const store = useViewerStore()
