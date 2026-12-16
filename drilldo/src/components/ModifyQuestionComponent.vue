@@ -2,14 +2,14 @@
 import { useRepo } from 'pinia-orm'
 import { useViewerStore } from '@/stores/viewer'
 import { storeToRefs } from 'pinia'
-import { ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import Compressor from 'compressorjs'
 import { t } from '@/i18n'
 
 import ModifyAnswerComponent from './ModifyAnswerComponent.vue'
 import QuestionModel from '../models/question'
 import AnswerModel from '../models/answer'
-import { TYPES, GRADINGS, categoriesOf } from '@/questionSet'
+import { TYPES, GRADINGS, shiftNumbers } from '@/questionSet'
 
 const questionRepo = useRepo(QuestionModel)
 const answerRepo = useRepo(AnswerModel)
@@ -22,24 +22,33 @@ const { editQuestion } = storeToRefs(store)
 
 const fileInput = ref(null)
 const explanationFileInput = ref(null)
-// suggest the set's categories, '' is not a name
-const knownCategories = categoriesOf(questionRepo.all()).filter(Boolean)
+// the set's categories to pick from, or a new one typed in; '' is not a name
+const knownCategories = [...new Set(questionRepo.all().map((q) => q.category))].filter(Boolean)
+const NEW = null // the select's "new category" option, never a name
+const typingNew = ref(false)
+const newCategoryInput = ref(null)
+const categoryChoice = computed({
+  get: () =>
+    typingNew.value || !['', ...knownCategories].includes(editQuestion.value.category)
+      ? NEW
+      : editQuestion.value.category,
+  set: (value) => {
+    typingNew.value = value === NEW
+    editQuestion.value.category = value ?? ''
+    if (value === NEW) nextTick(() => newCategoryInput.value?.focus())
+  },
+})
+// a new question goes in at its number and the ones from there on move up;
+// an existing question can't take a used number and keeps its own
 function validateQuestionNumber() {
-  let originalNumber = -1
-  if (questionRepo.find(editQuestion.value.id) == null) {
-    originalNumber = Math.max(...questionRepo.all().map((o) => o.number)) + 1
-  } else {
-    originalNumber = questionRepo.find(editQuestion.value.id).number
-  }
-  const existingQuestion = questionRepo.where('number', Number(editQuestion.value.number)).first()
-
-  if (editQuestion.value.number < 1) {
-    if (questionRepo.where('number', 1).first() === null) {
-      editQuestion.value.number = 1
-    }
-  } else if (existingQuestion !== null) {
-    editQuestion.value.number = originalNumber
-  }
+  const q = editQuestion.value
+  const stored = questionRepo.find(q.id)
+  q.number = Math.round(Number(q.number))
+  if (!(q.number >= 1)) q.number = stored?.number ?? 1
+  const taken = questionRepo.where('number', q.number).first()
+  if (!taken || taken.id === q.id) return
+  if (stored) q.number = stored.number
+  else shiftNumbers(q.number, q.id)
 }
 function addAnswer() {
   editQuestion.value.answers = editQuestion.value.answers.concat(
@@ -101,14 +110,18 @@ function handleImageUpload(event, field) {
       </label>
       <label>
         <span>{{ t('category.label') }}</span>
+        <select v-model="categoryChoice">
+          <option value="">{{ t('category.none') }}</option>
+          <option v-for="c in knownCategories" :key="c" :value="c">{{ c }}</option>
+          <option :value="NEW">{{ t('category.new') }}</option>
+        </select>
         <input
+          v-if="categoryChoice === NEW"
+          ref="newCategoryInput"
           v-model.trim="editQuestion.category"
           type="text"
-          list="known-categories"
-          :placeholder="t('category.placeholder')" />
-        <datalist id="known-categories">
-          <option v-for="c in knownCategories" :key="c" :value="c" />
-        </datalist>
+          :placeholder="t('category.newName')"
+          :aria-label="t('category.newName')" />
       </label>
       <label v-if="editQuestion.type === 'order'">
         <span>{{ t('q.grading') }}</span>

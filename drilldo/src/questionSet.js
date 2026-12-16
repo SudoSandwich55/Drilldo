@@ -219,6 +219,28 @@ function forget(source) {
   store.uploadedSets = store.uploadedSets.filter((s) => s.source !== source)
 }
 
+// makes room for a new question numbered `from`: the questions from there on move one up, with
+// their FSRS cards and browsing position (both keyed by number); `newId` is the new question itself
+export function shiftNumbers(from, newId) {
+  const store = useViewerStore()
+  const repo = useRepo(QuestionModel)
+  const up = (n) => (Number(n) >= from ? Number(n) + 1 : Number(n))
+  repo
+    .all()
+    .filter((q) => q.number >= from)
+    .forEach((q) => repo.save({ id: q.id, number: q.number + 1 }))
+  // the editor's copies, so saving one later doesn't put the old number back
+  store.questions.forEach((q) => q.id !== newId && (q.number = up(q.number)))
+  const cards = store.srsCards[store.source]
+  if (cards)
+    store.srsCards = {
+      ...store.srsCards,
+      [store.source]: Object.fromEntries(Object.entries(cards).map(([n, c]) => [up(n), c])),
+    }
+  const pos = store.explorePos[store.source]
+  if (pos) store.explorePos = { ...store.explorePos, [store.source]: up(pos) }
+}
+
 // removes the loaded set with everything kept about it: questions, stats, FSRS plan, browsing position
 export async function deleteSet() {
   const store = useViewerStore()

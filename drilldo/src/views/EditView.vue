@@ -1,4 +1,5 @@
 <script setup>
+import { computed, ref, watch } from 'vue'
 import { useRepo } from 'pinia-orm'
 import { useViewerStore } from '@/stores/viewer'
 import { storeToRefs } from 'pinia'
@@ -14,26 +15,46 @@ const store = useViewerStore()
 
 questionRepo.where('showResults', false).update({ showResults: false })
 
-store.index = 0
 store.showMobileMenu = false
 store.viewMode = false
-store.questions = questionRepo.with('answers', (q) => q.orderBy('order')).get()
-if (questionRepo.all().length === 0) {
-  store.questions = [questionRepo.make()]
+
+// edit one category at a time, null = all; shown once the set has a named category
+const category = ref(null)
+const categories = computed(() => {
+  const list = [...new Set(questionRepo.all().map((q) => q.category))]
+  return list.some(Boolean) ? list.sort((a, b) => (a === '') - (b === '')) : []
+})
+function load() {
+  const c = category.value
+  store.questions = questionRepo
+    .with('answers', (q) => q.orderBy('order'))
+    .orderBy('number')
+    .get()
+    .filter((q) => c === null || q.category === c)
+  if (store.questions.length === 0) store.questions = [questionRepo.make()]
+  store.index = 0
 }
+load()
+watch(category, load)
 
 const { index } = storeToRefs(store)
 const { questions } = storeToRefs(store)
+// right after the current question, in the chosen category (none under all), and shown at once;
+// when its number is taken, saving it moves the following questions up (validateQuestionNumber)
 function addQuestion() {
-  const number = Math.max(...questions.value.map((o) => o.number)) + 1
-  questions.value.push(questionRepo.make({ number: number }))
+  const current = questions.value[index.value]
+  const added = questionRepo.make({ number: current.number + 1, category: category.value ?? '' })
+  questions.value.splice(index.value + 1, 0, added)
+  index.value++
 }
 function deleteQuestion() {
   questionRepo.destroy(questions.value[index.value].id)
   questions.value.splice(index.value, 1)
   store.previous()
-  if (questionRepo.all().length === 0) {
-    store.questions = [questionRepo.make()]
+  // the category's last question gone: back to all
+  if (questions.value.length === 0) {
+    if (category.value === null) load()
+    else category.value = null
   }
 }
 function downloadQuestions() {
@@ -92,6 +113,10 @@ function downloadQuestions() {
       <h1>{{ t('edit.title') }}</h1>
       <p class="muted">{{ t('edit.note') }}</p>
     </div>
+    <select v-if="categories.length" v-model="category" :aria-label="t('category.label')">
+      <option :value="null">{{ t('category.all') }}</option>
+      <option v-for="c in categories" :key="c" :value="c">{{ c || t('category.none') }}</option>
+    </select>
     <ModifyQuestionComponent
       v-if="store.questions.length >= 1"
       :key="questions[index].id"
