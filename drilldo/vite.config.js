@@ -1,8 +1,20 @@
 import { fileURLToPath, URL } from 'node:url'
+import { execSync } from 'node:child_process'
+import process from 'node:process'
 
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { VitePWA } from 'vite-plugin-pwa'
+
+// build number from git: commits on HEAD + short hash, "+" when src has uncommitted changes;
+// nothing to bump or commit, and it always names the code the build came from
+const git = (cmd) => execSync(`git ${cmd}`, { encoding: 'utf8' }).trim()
+try {
+  const dirty = git('status --porcelain -- src') ? '+' : ''
+  process.env.VITE_BUILD = `${git('rev-list --count HEAD')} (${git('rev-parse --short HEAD')}${dirty})`
+} catch {
+  process.env.VITE_BUILD = '?' // no git, e.g. a downloaded zip
+}
 
 // https://vitejs.dev/config/
 export default defineConfig({

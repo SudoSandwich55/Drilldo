@@ -4,6 +4,7 @@ import { t } from '@/i18n'
 
 const store = useViewerStore()
 store.showMobileMenu = false
+const build = import.meta.env.VITE_BUILD
 </script>
 
 <template>
@@ -19,6 +20,7 @@ store.showMobileMenu = false
           }}</a>
           {{ t('about.p2b') }}
         </p>
+        <p class="muted">{{ t('about.build') }} {{ build }}</p>
       </div>
       <img class="icon" src="/icon-x128.png" alt="" />
     </div>
