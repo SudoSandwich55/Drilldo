@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
+import { RouterLink, useRouter, isNavigationFailure, NavigationFailureType } from 'vue-router'
 import { useRepo } from 'pinia-orm'
 import { storeToRefs } from 'pinia'
 
@@ -84,11 +84,11 @@ function resetStats() {
 }
 // built-in sets come with the app, only uploaded ones can be deleted
 const isBuiltin = computed(() => builtinSets.value.some((s) => s.source === store.source))
-function removeSet() {
-  if (confirm(t('set.deleteConfirm').replace('{name}', store.source))) {
-    deleteSet()
-    router.push('/')
-  }
+// leave first: the editor may ask about unsaved questions and stay
+async function removeSet() {
+  if (!confirm(t('set.deleteConfirm').replace('{name}', store.source))) return
+  const failure = await router.push('/')
+  if (!isNavigationFailure(failure, NavigationFailureType.aborted)) deleteSet()
 }
 const toggleLocale = () => (store.locale = store.locale === 'cs' ? 'en' : 'cs')
 </script>

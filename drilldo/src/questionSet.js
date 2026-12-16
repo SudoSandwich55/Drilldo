@@ -241,6 +241,53 @@ export function shiftNumbers(from, newId) {
   if (pos) store.explorePos = { ...store.explorePos, [store.source]: up(pos) }
 }
 
+// a new question goes in at its number and the ones from there on move up;
+// an existing question can't take a used number and keeps its own
+function validateNumber(q) {
+  const repo = useRepo(QuestionModel)
+  const stored = repo.find(q.id)
+  q.number = Math.round(Number(q.number))
+  if (!(q.number >= 1)) q.number = stored?.number ?? 1
+  const taken = repo.where('number', q.number).first()
+  if (!taken || taken.id === q.id) return
+  if (stored) q.number = stored.number
+  else shiftNumbers(q.number, q.id)
+}
+
+// stores the editor's copy of a question
+export function saveQuestion(q) {
+  validateNumber(q)
+  // the editor's list order is the file order, and the correct order for order questions
+  q.answers.forEach((a, i) => (a.order = i))
+  useRepo(AnswerModel).where('questionId', q.id).delete()
+  useRepo(QuestionModel).save(q)
+}
+
+// what the editor can change in a question, to tell an edited copy from the stored one
+const editable = (q) =>
+  JSON.stringify([
+    Number(q.number),
+    q.question,
+    q.image,
+    q.explanation,
+    q.explanationImage,
+    q.type,
+    q.grading,
+    q.category,
+    (q.answers ?? []).map((a) => [a.text, a.correct, a.label, a.tolerance]),
+  ])
+// the editor's copy differs from the stored question; a new one counts once something is filled in
+export function isChanged(q) {
+  const stored = useRepo(QuestionModel)
+    .with('answers', (a) => a.orderBy('order'))
+    .find(q.id)
+  if (!stored)
+    return Boolean(
+      q.question || q.answers?.length || q.explanation || q.image || q.explanationImage,
+    )
+  return editable(q) !== editable(stored)
+}
+
 // removes the loaded set with everything kept about it: questions, stats, FSRS plan, browsing position
 export async function deleteSet() {
   const store = useViewerStore()

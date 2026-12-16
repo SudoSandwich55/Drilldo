@@ -9,7 +9,7 @@ import { t } from '@/i18n'
 import ModifyAnswerComponent from './ModifyAnswerComponent.vue'
 import QuestionModel from '../models/question'
 import AnswerModel from '../models/answer'
-import { TYPES, GRADINGS, shiftNumbers } from '@/questionSet'
+import { TYPES, GRADINGS, saveQuestion } from '@/questionSet'
 
 const questionRepo = useRepo(QuestionModel)
 const answerRepo = useRepo(AnswerModel)
@@ -38,29 +38,10 @@ const categoryChoice = computed({
     if (value === NEW) nextTick(() => newCategoryInput.value?.focus())
   },
 })
-// a new question goes in at its number and the ones from there on move up;
-// an existing question can't take a used number and keeps its own
-function validateQuestionNumber() {
-  const q = editQuestion.value
-  const stored = questionRepo.find(q.id)
-  q.number = Math.round(Number(q.number))
-  if (!(q.number >= 1)) q.number = stored?.number ?? 1
-  const taken = questionRepo.where('number', q.number).first()
-  if (!taken || taken.id === q.id) return
-  if (stored) q.number = stored.number
-  else shiftNumbers(q.number, q.id)
-}
 function addAnswer() {
   editQuestion.value.answers = editQuestion.value.answers.concat(
     answerRepo.make({ questionId: props.questionId }),
   )
-}
-function saveQuestion() {
-  validateQuestionNumber()
-  // the editor's list order is the file order, and the correct order for order questions
-  editQuestion.value.answers.forEach((a, i) => (a.order = i))
-  answerRepo.where('questionId', props.questionId).delete()
-  questionRepo.save(editQuestion.value)
 }
 // field: 'image' or 'explanationImage'
 function handleImageUpload(event, field) {
@@ -180,7 +161,7 @@ function handleImageUpload(event, field) {
       :src="editQuestion.explanationImage"
       alt="" />
     <div class="button-row">
-      <button class="button" @click="saveQuestion()">{{ t('q.save') }}</button>
+      <button class="button" @click="saveQuestion(editQuestion)">{{ t('q.save') }}</button>
       <button class="button green" @click="addAnswer()">{{ t('q.addAnswer') }}</button>
     </div>
   </div>

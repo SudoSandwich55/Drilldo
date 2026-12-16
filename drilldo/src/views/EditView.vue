@@ -1,5 +1,6 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { onBeforeRouteLeave } from 'vue-router'
 import { useRepo } from 'pinia-orm'
 import { useViewerStore } from '@/stores/viewer'
 import { storeToRefs } from 'pinia'
@@ -8,6 +9,7 @@ import QuestionModel from '../models/question'
 import ModifyQuestionComponent from '../components/ModifyQuestionComponent.vue'
 import QuestionControlComponent from '../components/QuestionControlComponent.vue'
 import { downloadString } from '@/utils'
+import { isChanged, saveQuestion } from '@/questionSet'
 import { t } from '@/i18n'
 
 const questionRepo = useRepo(QuestionModel)
@@ -35,7 +37,38 @@ function load() {
   store.index = 0
 }
 load()
-watch(category, load)
+
+// unsaved edits: the dialog lists them and asks to save them, throw them away, or stay;
+// resolves to true when it's fine to go on
+const leaveDialog = ref(null)
+const unsaved = ref([])
+async function settle() {
+  unsaved.value = store.questions.filter(isChanged)
+  if (!unsaved.value.length) return true
+  const dialog = leaveDialog.value
+  dialog.returnValue = '' // Esc closes it without a value: stay
+  dialog.showModal()
+  const choice = await new Promise((resolve) =>
+    dialog.addEventListener('close', () => resolve(dialog.returnValue), { once: true }),
+  )
+  if (choice === 'save') unsaved.value.forEach((q) => saveQuestion(q))
+  return choice === 'save' || choice === 'discard'
+}
+onBeforeRouteLeave(settle)
+// reload or closing the tab: only the browser's own prompt is possible there
+const warnUnload = (e) => store.questions.some(isChanged) && e.preventDefault()
+onMounted(() => window.addEventListener('beforeunload', warnUnload))
+onBeforeUnmount(() => window.removeEventListener('beforeunload', warnUnload))
+
+// switching the category rebuilds the list, so it asks too; staying puts the choice back
+let loaded = null
+watch(category, async (c, old) => {
+  if (c === loaded) return
+  if (await settle()) {
+    loaded = c
+    load()
+  } else category.value = old
+})
 
 const { index } = storeToRefs(store)
 const { questions } = storeToRefs(store)
@@ -127,5 +160,44 @@ function downloadQuestions() {
       <button class="button green" @click="addQuestion()">{{ t('edit.add') }}</button>
     </div>
     <QuestionControlComponent />
+    <dialog ref="leaveDialog" class="card leave-dialog">
+      <form method="dialog" class="stack">
+        <p>{{ t('edit.unsaved') }}</p>
+        <ul>
+          <li v-for="q in unsaved" :key="q.id">
+            {{ q.number }}. {{ q.question || t('edit.untitled') }}
+          </li>
+        </ul>
+        <div class="button-row">
+          <button class="button" value="save">{{ t('edit.saveAll') }}</button>
+          <button class="button red" value="discard">{{ t('edit.discard') }}</button>
+          <button class="button light" value="stay" autofocus>{{ t('edit.stay') }}</button>
+        </div>
+      </form>
+    </dialog>
   </div>
 </template>
+
+<style scoped>
+.leave-dialog {
+  /* the global reset zeroes margins, auto is what centres a modal dialog */
+  margin: auto;
+  width: min(520px, calc(100vw - 32px));
+  color: var(--text);
+}
+.leave-dialog::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+.leave-dialog ul {
+  /* 10 questions, then it scrolls; a low screen gets fewer */
+  max-height: min(15em, 50vh);
+  overflow: auto;
+  padding-left: 20px;
+}
+.leave-dialog li {
+  line-height: 1.5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+</style>

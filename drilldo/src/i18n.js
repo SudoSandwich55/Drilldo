@@ -123,7 +123,13 @@ const messages = {
     'ctrl.downloadStats': 'Stáhnout statistiky',
 
     'edit.title': 'Úprava sady otázek',
-    'edit.note': 'Každou upravenou otázku nezapomeňte uložit, jinak se změny ztratí.',
+    'edit.note':
+      'Změny otázky se ukládají tlačítkem Uložit otázku. Při odchodu z úprav upozorníme na neuložené otázky.',
+    'edit.unsaved': 'Tyto otázky mají neuložené změny:',
+    'edit.untitled': '(bez textu)',
+    'edit.saveAll': 'Uložit',
+    'edit.discard': 'Zahodit',
+    'edit.stay': 'Zrušit',
     'edit.delete': 'Smazat otázku',
     'edit.download': 'Stáhnout otázky',
     'edit.add': 'Přidat otázku',
@@ -349,7 +355,13 @@ const messages = {
     'ctrl.downloadStats': 'Download stats',
 
     'edit.title': 'Edit question sets',
-    'edit.note': 'Remember to save each question you modify or your changes will be lost.',
+    'edit.note':
+      'Question changes are saved with the Save question button. Leaving the editor warns about unsaved questions.',
+    'edit.unsaved': 'These questions have unsaved changes:',
+    'edit.untitled': '(no text)',
+    'edit.saveAll': 'Save',
+    'edit.discard': 'Discard',
+    'edit.stay': 'Cancel',
     'edit.delete': 'Delete question',
     'edit.download': 'Download questions',
     'edit.add': 'Add question',
