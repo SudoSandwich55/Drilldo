@@ -119,6 +119,18 @@
           }
         ],
         "explanation": "Textová odpověď se porovnává bez ohledu na velká a malá písmena a mezery na krajích."
+      },
+      {
+        "number": 10,
+        "question": "Proč se písmo sází s prokladem?",
+        "image": "",
+        "type": "flashcard",
+        "answers": [
+          {
+            "text": "Proklad zvětšuje mezery mezi řádky, text je pak čitelnější a oko snáz najde začátek dalšího řádku."
+          }
+        ],
+        "explanation": "Kartička: odpověď se ukáže až na požádání a ohodnotíte se sami."
       }
     ]
   },

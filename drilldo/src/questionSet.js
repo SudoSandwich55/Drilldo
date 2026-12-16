@@ -51,7 +51,7 @@ function flush() {
   useRepo(AnswerModel).flush()
 }
 
-export const TYPES = ['multi', 'single', 'order', 'input']
+export const TYPES = ['multi', 'single', 'order', 'input', 'flashcard']
 // Moodle's ordering grading types (qtype_ordering), the first one is Moodle's default
 export const GRADINGS = [
   'absolute',
@@ -89,9 +89,9 @@ export function normalize(data) {
     }
     if (!Array.isArray(item.answers)) warnings.push(['warn.answers', { n }])
     const raw = Array.isArray(item.answers) ? item.answers : []
-    // order and input questions don't use "correct": every answer is right
+    // order, input and flashcard questions don't use "correct": every answer is right
     if (
-      !['order', 'input'].includes(type) &&
+      !['order', 'input', 'flashcard'].includes(type) &&
       raw.some((a) => a?.correct !== undefined && typeof a.correct !== 'boolean')
     ) {
       warnings.push(['warn.correct', { n }])

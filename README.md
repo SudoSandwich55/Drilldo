@@ -25,7 +25,7 @@ A question has these fields:
 | `number` | yes | Number of the question, unique within the set |
 | `question` | yes | Question text. TeX works between `\\(` and `\\)` (backslashes are doubled in JSON) |
 | `answers` | yes | List of answers: `{ "text": "…", "correct": true }`. For `input`: the accepted answers `{ "label": "U =", "text": "8000 V", "tolerance": 10 }`, see below |
-| `type` | no | `multi` (default), `single`, `order` or `input` |
+| `type` | no | `multi` (default), `single`, `order`, `input` or `flashcard` |
 | `grading` | no | How an `order` question is scored, default `absolute` (see below) |
 | `explanation` | no | Explanation shown together with the correct answers |
 | `image` | no | Image as a data URL, the editor fills it in |
@@ -43,6 +43,7 @@ Put questions inside `{ "category": "Name", "questions": [ … ] }` to group the
 | `single` | Selecting an answer clears the previous one | 1 for the correct answer, otherwise 0 |
 | `order` | Put the items in order with ▲▼ or <kbd>Alt</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> | By `grading` |
 | `input` | Type the answer into a field, or into several labelled fields | Each field is right when it matches one of its answers; the point is split evenly between the fields |
+| `flashcard` | Show the answer (button, <kbd>Enter</kbd> or <kbd>Space</kbd>), then grade yourself (<kbd>1</kbd>–<kbd>3</kbd>) | Didn't know 0, partly 0.5, knew it 1 |
 
 For `order`, list the answers **in the correct order** and leave out `correct`. The test shuffles them and never shows them already in the correct order. The "maximum number of answers" setting doesn't apply to `order`, every step is kept.
 
@@ -68,6 +69,19 @@ Every answer in the list is accepted, `correct` doesn't apply. Like Moodle's Num
 ```
 
 Write one variant per notation only when the variants differ in something else, e.g. two acceptable results. In the editor the field before each answer is the label and the ± field after it is the tolerance.
+
+### Flashcards (`flashcard`)
+
+For questions with no single right wording, like Anki: the answers are the model solution (each one a paragraph, `correct` doesn't apply), hidden until you ask for it. Then you grade yourself: *Didn't know*, *Partly* or *Knew it*. In practice with FSRS the grade schedules the question (Again, Hard, Good) and is checked right away. Evaluating without a grade counts as *Didn't know*.
+
+```json
+{
+  "number": 10,
+  "question": "Explain what a transistor is used for",
+  "type": "flashcard",
+  "answers": [{ "text": "As a switch or an amplifier: a small base current controls a large collector current." }]
+}
+```
 
 ### Grading of `order` questions
 

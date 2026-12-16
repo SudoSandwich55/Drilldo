@@ -11,7 +11,7 @@ import QuestionControlComponent from '../components/QuestionControlComponent.vue
 import router from '../router/index'
 import { t } from '@/i18n'
 import { categoriesOf } from '@/questionSet'
-import { evaluate, formatPoints, grade, isEvaluated, points } from '@/scoring'
+import { evaluate, formatPoints, grade, isEvaluated, points, ratingOf } from '@/scoring'
 import { shuffleAnswers } from '@/utils'
 import { cardsOf, dueAt, isDue, pickNext, review, untilText } from '@/srs'
 
@@ -71,7 +71,7 @@ const attemptNo = ref(0)
 function attempt(i) {
   const id = list.value[i].id
   answerRepo.where('questionId', id).update({ isSelected: false })
-  questionRepo.save({ id, showResults: false, responses: {} })
+  questionRepo.save({ id, showResults: false, responses: {}, rating: null })
   store.reordered = store.reordered.filter((x) => x !== id)
   const copy = questionRepo.with('answers').find(id)
   shuffleAnswers(copy)
@@ -96,6 +96,11 @@ function check() {
   evaluate(q, true)
   if (store.useSrs) review(q, points(q))
 }
+// grading a flashcard is the whole answer, Anki-like: it's checked right away
+watch(
+  () => current.value && ratingOf(current.value),
+  (r) => practice.value && r !== null && r !== undefined && check(),
+)
 const feedback = computed(() => {
   const q = current.value
   if (!practice.value || !q || !isEvaluated(q)) return null

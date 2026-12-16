@@ -44,10 +44,10 @@ function downloadQuestions() {
   // keep only the attributes required
   questions.forEach(function (item, index) {
     item.answers.forEach(function (answer, index) {
-      // order questions: the list order is the answer, "correct" doesn't apply;
+      // order questions: the list order is the answer, "correct" doesn't apply (nor for flashcards);
       // input questions: every answer is an accepted value, with an optional field label and tolerance
       item.answers[index] =
-        item.type === 'order'
+        item.type === 'order' || item.type === 'flashcard'
           ? { text: answer.text }
           : item.type === 'input'
             ? {

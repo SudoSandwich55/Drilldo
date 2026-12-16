@@ -50,6 +50,7 @@ function reset() {
   questionRepo.where('showResults', true).update({ showResults: false })
   answerRepo.where('isSelected', true).update({ isSelected: false })
   questionRepo.where('type', 'input').update({ responses: {} })
+  questionRepo.where('type', 'flashcard').update({ rating: null })
 }
 reset()
 

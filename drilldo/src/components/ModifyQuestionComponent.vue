@@ -119,6 +119,7 @@ function handleImageUpload(event, field) {
     </div>
     <p v-if="editQuestion.type === 'order'" class="muted">{{ t('q.orderHint') }}</p>
     <p v-if="editQuestion.type === 'input'" class="muted">{{ t('q.inputHint') }}</p>
+    <p v-if="editQuestion.type === 'flashcard'" class="muted">{{ t('q.flashcardHint') }}</p>
     <div class="button-row">
       <input
         ref="fileInput"

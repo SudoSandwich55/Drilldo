@@ -64,7 +64,7 @@ function deleteAnswer() {
         :title="t('a.tolerance')"
         @change="answer.tolerance = Math.max(0, Number(answer.tolerance) || 0)" />
     </label>
-    <label v-else class="correct">
+    <label v-else-if="editQuestion.type !== 'flashcard'" class="correct">
       <input v-model="answer.correct" type="checkbox" />
       {{ t('a.correct') }}
     </label>

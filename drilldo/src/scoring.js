@@ -170,16 +170,21 @@ export function points(question) {
     )
   if (question.type === 'single') return scoreSingle(question.answers, isSelected)
   if (question.type === 'input') return scoreInput(question.answers, responseOf(question))
+  if (question.type === 'flashcard') return ratingOf(question) ?? 0
   return score(question.answers, isSelected)
 }
 // the typed answer of an input question, kept in the repo like isSelected
 export const responseOf = (question) => useRepo(QuestionModel).find(question.id)?.responses ?? {}
+// a flashcard's self-assessment, 0 / 0.5 / 1, null until graded
+export const ratingOf = (question) => useRepo(QuestionModel).find(question.id)?.rating ?? null
 export const answered = (question) =>
   question.type === 'order'
     ? useViewerStore().reordered.includes(question.id)
     : question.type === 'input'
       ? Object.values(responseOf(question)).some((r) => r.trim() !== '')
-      : question.answers.some(isSelected)
+      : question.type === 'flashcard'
+        ? ratingOf(question) !== null
+        : question.answers.some(isSelected)
 export const isEvaluated = (question) => useRepo(QuestionModel).find(question.id)?.showResults
 export const grade = (p) => (p >= 0.999 ? 'full' : p > 0 ? 'part' : 'zero')
 export const formatPoints = (p, locale) => (Math.round(p * 100) / 100).toLocaleString(locale)

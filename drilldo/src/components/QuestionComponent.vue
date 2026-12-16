@@ -3,6 +3,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import AnswerComponent from './AnswerComponent.vue'
 import OrderComponent from './OrderComponent.vue'
 import InputComponent from './InputComponent.vue'
+import FlashcardComponent from './FlashcardComponent.vue'
 import { isEvaluated } from '@/scoring'
 import { t } from '@/i18n'
 
@@ -40,6 +41,9 @@ watch(showExplanation, () => nextTick(typeset))
       alt="" />
     <OrderComponent v-if="props.question.type === 'order'" :question="props.question" />
     <InputComponent v-else-if="props.question.type === 'input'" :question="props.question" />
+    <FlashcardComponent
+      v-else-if="props.question.type === 'flashcard'"
+      :question="props.question" />
     <div v-else class="answers">
       <AnswerComponent
         v-for="answer in props.question.answers"
