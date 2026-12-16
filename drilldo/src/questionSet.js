@@ -254,8 +254,91 @@ function validateNumber(q) {
   else shiftNumbers(q.number, q.id)
 }
 
+// the loaded set in the file format, as downloaded and as kept in IndexedDB
+export function exportSet() {
+  let questions = JSON.parse(
+    JSON.stringify(
+      useRepo(QuestionModel)
+        .with('answers', (q) => q.orderBy('order'))
+        .get(),
+    ),
+  )
+
+  // keep only the attributes required
+  questions.forEach(function (item, index) {
+    item.answers.forEach(function (answer, index) {
+      // order questions: the list order is the answer, "correct" doesn't apply (nor for flashcards);
+      // input questions: every answer is an accepted value, with an optional field label and tolerance
+      item.answers[index] =
+        item.type === 'order' || item.type === 'flashcard'
+          ? { text: answer.text }
+          : item.type === 'input'
+            ? {
+                ...(answer.label && { label: answer.label }),
+                text: answer.text,
+                ...(answer.tolerance > 0 && { tolerance: answer.tolerance }),
+              }
+            : { text: answer.text, correct: answer.correct }
+    })
+    questions[index] = {
+      number: item.number,
+      question: item.question,
+      image: item.image,
+      explanation: item.explanation,
+      ...(item.explanationImage && { explanationImage: item.explanationImage }),
+      category: item.category, // used for grouping below
+      type: item.type,
+      ...(item.type === 'order' && { grading: item.grading }),
+      answers: item.answers,
+    }
+  })
+  questions = questions.sort((a, b) => a.number - b.number)
+  // same structure as the input files: { category, questions } groups, uncategorized at the end
+  const groups = new Map()
+  questions.forEach((q) => {
+    const category = q.category
+    delete q.category
+    if (!groups.has(category)) groups.set(category, [])
+    groups.get(category).push(q)
+  })
+  const file = [...groups]
+    .filter(([category]) => category)
+    .map(([category, list]) => ({ category, questions: list }))
+    .concat(groups.get('') ?? [])
+  return file
+}
+
+// the editor's saves go into the kept copy of the set too, so they outlive switching sets and
+// reloads; a built-in set (or one made from scratch) becomes the user's own copy first
+export function persistSet() {
+  const store = useViewerStore()
+  const builtin = builtinSets.value.find((s) => s.source === store.source)
+  if (builtin || !store.source) {
+    const base = builtin ? t('set.editedName').replace('{name}', builtin.name) : t('set.ownName')
+    const taken = (name) =>
+      store.uploadedSets.some((s) => s.source === name) ||
+      builtinSets.value.some((s) => s.source === name)
+    let name = base
+    for (let i = 2; taken(name); i++) name = `${base} ${i}`
+    rememberStats() // the built-in set keeps its statistics, the copy starts with the same
+    const copy = (o) => (store.source in o ? { ...o, [name]: o[store.source] } : o)
+    store.srsCards = copy(store.srsCards)
+    store.explorePos = copy(store.explorePos)
+    store.source = name
+    alert(t('set.copied').replace('{name}', name))
+  }
+  // set synchronously above, so saves right after this one write to the same copy
+  keepUploaded(exportSet(), store.source).catch((e) => console.log(`Error: ${e}`))
+}
+
+// stores the editor's copies of questions, and the set with them
+export function saveQuestions(list) {
+  list.forEach(saveQuestion)
+  persistSet()
+}
+
 // stores the editor's copy of a question
-export function saveQuestion(q) {
+function saveQuestion(q) {
   validateNumber(q)
   // the editor's list order is the file order, and the correct order for order questions
   q.answers.forEach((a, i) => (a.order = i))

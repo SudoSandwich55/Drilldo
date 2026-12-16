@@ -9,7 +9,7 @@ import { t } from '@/i18n'
 import ModifyAnswerComponent from './ModifyAnswerComponent.vue'
 import QuestionModel from '../models/question'
 import AnswerModel from '../models/answer'
-import { TYPES, GRADINGS, saveQuestion } from '@/questionSet'
+import { TYPES, GRADINGS, saveQuestions } from '@/questionSet'
 
 const questionRepo = useRepo(QuestionModel)
 const answerRepo = useRepo(AnswerModel)
@@ -161,7 +161,7 @@ function handleImageUpload(event, field) {
       :src="editQuestion.explanationImage"
       alt="" />
     <div class="button-row">
-      <button class="button" @click="saveQuestion(editQuestion)">{{ t('q.save') }}</button>
+      <button class="button" @click="saveQuestions([editQuestion])">{{ t('q.save') }}</button>
       <button class="button green" @click="addAnswer()">{{ t('q.addAnswer') }}</button>
     </div>
   </div>

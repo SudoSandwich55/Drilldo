@@ -9,7 +9,7 @@ import QuestionModel from '../models/question'
 import ModifyQuestionComponent from '../components/ModifyQuestionComponent.vue'
 import QuestionControlComponent from '../components/QuestionControlComponent.vue'
 import { downloadString } from '@/utils'
-import { isChanged, saveQuestion } from '@/questionSet'
+import { exportSet, isChanged, persistSet, saveQuestions } from '@/questionSet'
 import { t } from '@/i18n'
 
 const questionRepo = useRepo(QuestionModel)
@@ -51,7 +51,7 @@ async function settle() {
   const choice = await new Promise((resolve) =>
     dialog.addEventListener('close', () => resolve(dialog.returnValue), { once: true }),
   )
-  if (choice === 'save') unsaved.value.forEach((q) => saveQuestion(q))
+  if (choice === 'save') saveQuestions(unsaved.value)
   return choice === 'save' || choice === 'discard'
 }
 onBeforeRouteLeave(settle)
@@ -69,6 +69,17 @@ watch(category, async (c, old) => {
     load()
   } else category.value = old
 })
+// another set picked in the menu: show its questions, from all categories; no dialog, the
+// saved edits are kept with the set. A built-in set turned into the user's copy keeps the list.
+watch(
+  () => store.source,
+  () => {
+    if (store.questions.some((q) => questionRepo.find(q.id))) return
+    loaded = null // the category watch above then doesn't ask
+    category.value = null
+    load()
+  },
+)
 
 const { index } = storeToRefs(store)
 const { questions } = storeToRefs(store)
@@ -81,7 +92,9 @@ function addQuestion() {
   index.value++
 }
 function deleteQuestion() {
-  questionRepo.destroy(questions.value[index.value].id)
+  const id = questions.value[index.value].id
+  const stored = questionRepo.find(id) // an unsaved new question isn't in the kept set either
+  questionRepo.destroy(id)
   questions.value.splice(index.value, 1)
   store.previous()
   // the category's last question gone: back to all
@@ -89,54 +102,10 @@ function deleteQuestion() {
     if (category.value === null) load()
     else category.value = null
   }
+  if (stored) persistSet()
 }
 function downloadQuestions() {
-  let questions = JSON.parse(
-    JSON.stringify(questionRepo.with('answers', (q) => q.orderBy('order')).get()),
-  )
-
-  // keep only the attributes required
-  questions.forEach(function (item, index) {
-    item.answers.forEach(function (answer, index) {
-      // order questions: the list order is the answer, "correct" doesn't apply (nor for flashcards);
-      // input questions: every answer is an accepted value, with an optional field label and tolerance
-      item.answers[index] =
-        item.type === 'order' || item.type === 'flashcard'
-          ? { text: answer.text }
-          : item.type === 'input'
-            ? {
-                ...(answer.label && { label: answer.label }),
-                text: answer.text,
-                ...(answer.tolerance > 0 && { tolerance: answer.tolerance }),
-              }
-            : { text: answer.text, correct: answer.correct }
-    })
-    questions[index] = {
-      number: item.number,
-      question: item.question,
-      image: item.image,
-      explanation: item.explanation,
-      ...(item.explanationImage && { explanationImage: item.explanationImage }),
-      category: item.category, // used for grouping below
-      type: item.type,
-      ...(item.type === 'order' && { grading: item.grading }),
-      answers: item.answers,
-    }
-  })
-  questions = questions.sort((a, b) => a.number - b.number)
-  // same structure as the input files: { category, questions } groups, uncategorized at the end
-  const groups = new Map()
-  questions.forEach((q) => {
-    const category = q.category
-    delete q.category
-    if (!groups.has(category)) groups.set(category, [])
-    groups.get(category).push(q)
-  })
-  const file = [...groups]
-    .filter(([category]) => category)
-    .map(([category, list]) => ({ category, questions: list }))
-    .concat(groups.get('') ?? [])
-  downloadString(JSON.stringify(file, null, 2), 'text/json', 'questions.json')
+  downloadString(JSON.stringify(exportSet(), null, 2), 'text/json', 'questions.json')
 }
 </script>
 

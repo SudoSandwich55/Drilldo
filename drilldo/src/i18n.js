@@ -104,6 +104,9 @@ const messages = {
     'set.label': 'Sada otázek',
     'set.none': 'Vyberte sadu',
     'set.upload': 'Nahrát vlastní…',
+    'set.editedName': '{name} (upraveno)',
+    'set.ownName': 'Moje sada',
+    'set.copied': 'Vestavěnou sadu nejde měnit, úpravy se ukládají do vaší kopie „{name}“.',
     'set.full':
       'Sada „{new}“ se nevejde do úložiště. Pro uvolnění místa se smaže nejdéle nepoužitá sada „{old}“. Pokračovat?',
     'set.tooBig':
@@ -336,6 +339,10 @@ const messages = {
     'set.label': 'Question set',
     'set.none': 'Choose a set',
     'set.upload': 'Upload your own…',
+    'set.editedName': '{name} (edited)',
+    'set.ownName': 'My set',
+    'set.copied':
+      'Built-in sets can\'t be changed, your edits are saved to your own copy "{name}".',
     'set.full':
       'The set "{new}" does not fit into storage. To free up space, the least recently used set "{old}" will be deleted. Continue?',
     'set.tooBig':
