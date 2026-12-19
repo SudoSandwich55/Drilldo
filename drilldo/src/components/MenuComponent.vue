@@ -317,10 +317,10 @@ const toggleLocale = () => (store.locale = store.locale === 'cs' ? 'en' : 'cs')
   /* same height as the buttons next to it, the global select min-height would win */
   min-height: 0;
   height: calc(var(--control) - 4px);
-  padding: 0 10px;
+  padding: 0 30px 0 10px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  background: var(--surface);
+  background-color: var(--surface);
   color: var(--text);
   font: inherit;
   font-size: 0.9rem;

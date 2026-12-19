@@ -136,6 +136,18 @@ select {
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
+/* own arrow: the native one sticks to the edge and ignores padding */
+select {
+  appearance: none;
+  padding-right: 34px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 19px) 55%,
+    calc(100% - 14px) 55%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
 input[type='checkbox'],
 input[type='range'] {
   accent-color: var(--primary);
