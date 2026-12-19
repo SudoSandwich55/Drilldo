@@ -93,6 +93,33 @@ a {
   cursor: default;
   opacity: 0.6;
 }
+/* square button with an svg icon, as in the top menu */
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: calc(var(--control) - 4px);
+  height: calc(var(--control) - 4px);
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.icon-button svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+@media (hover: hover) {
+  .icon-button:hover {
+    border-color: var(--primary);
+  }
+}
 
 /* inputs */
 input[type='text'],

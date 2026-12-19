@@ -256,27 +256,6 @@ const toggleLocale = () => (store.locale = store.locale === 'cs' ? 'en' : 'cs')
   gap: 6px;
   margin-left: auto;
 }
-.icon-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: calc(var(--control) - 4px);
-  height: calc(var(--control) - 4px);
-  padding: 0 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-.icon-button svg {
-  width: 18px;
-  height: 18px;
-  fill: currentColor;
-}
 .more-menu {
   /* undo the popover's centring, placeMenu() sets top and right */
   inset: auto;
@@ -356,9 +335,6 @@ const toggleLocale = () => (store.locale = store.locale === 'cs' ? 'en' : 'cs')
   .nav-items a:hover {
     color: var(--text);
     text-decoration: none;
-  }
-  .icon-button:hover {
-    border-color: var(--primary);
   }
   .more-item:hover:not(:disabled) {
     background: var(--primary-soft);

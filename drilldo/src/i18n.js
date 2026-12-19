@@ -47,6 +47,7 @@ const messages = {
     'explore.title': 'Procházení otázek',
     'explore.search': 'Hledat v otázkách',
     'explore.count': 'Otázek:',
+    'explore.tools': 'Zobrazit nebo skrýt vyhledávání a filtry',
     'explore.none': 'Hledání nic nenašlo.',
 
     'test.weighted': 'Upřednostnit otázky, ve kterých chybuji',
@@ -282,6 +283,7 @@ const messages = {
     'explore.title': 'Explore questions',
     'explore.search': 'Search questions',
     'explore.count': 'Questions:',
+    'explore.tools': 'Show or hide search and filters',
     'explore.none': 'Nothing matches the search.',
 
     'test.weighted': 'Prefer questions where I make mistakes',

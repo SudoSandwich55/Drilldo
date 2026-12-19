@@ -19,6 +19,7 @@ export const useViewerStore = defineStore(
     const useSrs = ref(true) // practice: FSRS picks the questions, otherwise they go in order
     const srsCards = ref({}) // { [source]: { [question number]: FSRS card } }, see srs.js
     const exploreCategory = ref(null) // null = all categories
+    const exploreTools = ref(true) // explore: search, filters and count shown, hidden for more room
     const explorePos = ref({}) // { [source]: question number } where browsing stopped
     const flagged = ref([]) // ids of questions flagged in the current test
     const reordered = ref([]) // ids of order questions the user rearranged in the current test
@@ -56,6 +57,7 @@ export const useViewerStore = defineStore(
       useSrs,
       srsCards,
       exploreCategory,
+      exploreTools,
       explorePos,
       flagged,
       reordered,

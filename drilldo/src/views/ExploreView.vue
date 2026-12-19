@@ -159,53 +159,69 @@ function fromStart() {
 
 <template>
   <div class="page">
-    <h1>{{ t('explore.title') }}</h1>
-    <div class="toolbar">
-      <input
-        v-model="query"
-        type="search"
-        :placeholder="t('explore.search')"
-        :aria-label="t('explore.search')" />
-      <!-- right after the search, so showing it only narrows the search and the rest stays put -->
+    <div class="head">
+      <h1>{{ t('explore.title') }}</h1>
       <button
-        v-if="store.exploreView === 'single' || (practice && !store.useSrs)"
-        class="button light"
-        :disabled="atStart"
-        @click="fromStart()">
-        {{ t('explore.fromStart') }}
+        class="icon-button"
+        :title="t('explore.tools')"
+        :aria-label="t('explore.tools')"
+        :aria-expanded="store.exploreTools"
+        aria-controls="explore-tools"
+        @click="store.exploreTools = !store.exploreTools">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M3 5h10v2H3zm14 0h4v2h-4zm-3-2h2v6h-2zM3 11h4v2H3zm8 0h10v2H11zm-3-2h2v6H8zM3 17h10v2H3zm14 0h4v2h-4zm-3-2h2v6h-2z" />
+        </svg>
       </button>
-      <select
-        v-if="categories.length"
-        v-model="store.exploreCategory"
-        :aria-label="t('category.label')">
-        <option :value="null">{{ t('category.all') }}</option>
-        <option v-for="c in categories" :key="c" :value="c">
-          {{ c || t('category.none') }}
-        </option>
-      </select>
-      <div class="seg" role="group" :aria-label="t('explore.view')">
-        <button
-          v-for="v in ['list', 'single', 'practice']"
-          :key="v"
-          :aria-pressed="store.exploreView === v"
-          @click="store.exploreView = v">
-          {{ t('explore.' + v) }}
-        </button>
-      </div>
-      <label v-if="practice" class="srs" :title="t('practice.srsHint')">
-        <input v-model="store.useSrs" type="checkbox" />
-        {{ t('practice.srs') }}
-      </label>
     </div>
-    <p class="muted" aria-live="polite">
-      {{ t('explore.count') }} {{ list.length }}
-      <template v-if="practice && store.useSrs">
-        · {{ t('practice.queue').replace('{due}', queue.due).replace('{fresh}', queue.fresh) }}
-      </template>
-    </p>
-    <p v-if="practice && store.useSrs && list.length && !queue.due && !queue.fresh" class="muted">
-      {{ t('practice.ahead') }}
-    </p>
+    <div v-show="store.exploreTools" id="explore-tools" class="tools">
+      <div class="toolbar">
+        <input
+          v-model="query"
+          type="search"
+          :placeholder="t('explore.search')"
+          :aria-label="t('explore.search')" />
+        <!-- right after the search, so showing it only narrows the search and the rest stays put -->
+        <button
+          v-if="store.exploreView === 'single' || (practice && !store.useSrs)"
+          class="button light"
+          :disabled="atStart"
+          @click="fromStart()">
+          {{ t('explore.fromStart') }}
+        </button>
+        <select
+          v-if="categories.length"
+          v-model="store.exploreCategory"
+          :aria-label="t('category.label')">
+          <option :value="null">{{ t('category.all') }}</option>
+          <option v-for="c in categories" :key="c" :value="c">
+            {{ c || t('category.none') }}
+          </option>
+        </select>
+        <div class="seg" role="group" :aria-label="t('explore.view')">
+          <button
+            v-for="v in ['list', 'single', 'practice']"
+            :key="v"
+            :aria-pressed="store.exploreView === v"
+            @click="store.exploreView = v">
+            {{ t('explore.' + v) }}
+          </button>
+        </div>
+        <label v-if="practice" class="srs" :title="t('practice.srsHint')">
+          <input v-model="store.useSrs" type="checkbox" />
+          {{ t('practice.srs') }}
+        </label>
+      </div>
+      <p class="muted" aria-live="polite">
+        {{ t('explore.count') }} {{ list.length }}
+        <template v-if="practice && store.useSrs">
+          · {{ t('practice.queue').replace('{due}', queue.due).replace('{fresh}', queue.fresh) }}
+        </template>
+      </p>
+      <p v-if="practice && store.useSrs && list.length && !queue.due && !queue.fresh" class="muted">
+        {{ t('practice.ahead') }}
+      </p>
+    </div>
     <template v-if="store.exploreView === 'list'">
       <QuestionComponent v-for="q in list" :key="q.id" :question="q" />
     </template>
@@ -233,6 +249,18 @@ function fromStart() {
 </template>
 
 <style scoped>
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+/* same spacing as the page, which this wrapper would otherwise collapse */
+.tools {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
 .toolbar {
   display: flex;
   flex-wrap: wrap;
