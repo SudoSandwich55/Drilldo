@@ -20,8 +20,18 @@ try {
 export default defineConfig({
   plugins: [
     vue(),
+    // read by an open page to show which build the update brings, not precached
+    {
+      name: 'version-file',
+      generateBundle() {
+        const source = JSON.stringify({ build: process.env.VITE_BUILD })
+        this.emitFile({ type: 'asset', fileName: 'version.json', source })
+      },
+    },
     VitePWA({
-      registerType: 'autoUpdate',
+      // the new version waits for the user (UpdateNotice), autoUpdate swapped the cache
+      // under an open page and its not yet loaded files were gone
+      registerType: 'prompt',
       base: '/Drilldo/',
       manifest: {
         name: 'Drilldo+',

@@ -2,6 +2,7 @@
 import { watchEffect } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
 import MenuComponent from './components/MenuComponent.vue'
+import UpdateNotice from './components/UpdateNotice.vue'
 import { useViewerStore } from '@/stores/viewer'
 import { t } from '@/i18n'
 
@@ -22,6 +23,7 @@ watchEffect(() => {
   <main>
     <RouterView :key="store.source" />
   </main>
+  <UpdateNotice />
 </template>
 
 <style scoped>
