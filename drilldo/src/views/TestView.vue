@@ -191,6 +191,14 @@ function validateAnswerNumber() {
     <div class="card stack">
       <fieldset v-if="categories.length" class="categories">
         <legend>{{ t('test.categories') }}</legend>
+        <label class="all">
+          <input
+            type="checkbox"
+            :checked="chosen.length === categories.length"
+            :indeterminate="chosen.length > 0 && chosen.length < categories.length"
+            @change="chosen = $event.target.checked ? [...categories] : []" />
+          {{ t('category.everything') }}
+        </label>
         <label v-for="c in categories" :key="c">
           <input v-model="chosen" type="checkbox" :value="c" />
           {{ c || t('category.none') }}
@@ -270,6 +278,11 @@ function validateAnswerNumber() {
   align-items: center;
   gap: 8px;
   cursor: pointer;
+}
+.categories .all {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
 }
 .field {
   display: flex;
