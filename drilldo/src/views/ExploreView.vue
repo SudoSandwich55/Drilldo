@@ -108,6 +108,7 @@ function attempt(i) {
   shuffleAnswers(copy)
   questions.value[i] = copy
   attemptNo.value++
+  roundDone.value = false
 }
 // the index watch below starts the attempt, staying on the same index needs it done here
 function show(i) {
@@ -121,11 +122,17 @@ function practiseNext(first = false) {
   if (!store.useSrs) return show(first ? savedIndex() : (index.value + 1) % l.length)
   show(l.indexOf(pickNext(l, cardsOf(), new Date(), first ? null : l[index.value].id)))
 }
+// the round is over: FSRS has nothing due or new left after this one, in order it was the last
+const roundDone = ref(false)
 function check() {
   const q = current.value
   if (isEvaluated(q)) return
+  const pending = queue.value.due + queue.value.fresh
   evaluate(q, true)
   if (store.useSrs) review(q, points(q))
+  roundDone.value = store.useSrs
+    ? pending > 0 && !queue.value.due && !queue.value.fresh
+    : index.value === list.value.length - 1
 }
 // grading a flashcard is the whole answer, Anki-like: it's checked right away
 watch(
@@ -289,6 +296,9 @@ function fromStart() {
         <template v-if="feedback.due">
           · {{ t('practice.again').replace('{when}', feedback.due) }}
         </template>
+      </p>
+      <p v-if="roundDone" class="feedback done" role="status">
+        {{ t(store.useSrs ? 'practice.doneSrs' : 'practice.doneOrder') }}
       </p>
       <QuestionControlComponent
         :mode="store.useSrs ? 'srs' : 'practice'"

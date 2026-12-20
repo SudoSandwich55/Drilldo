@@ -305,6 +305,10 @@ input[type='checkbox'] {
   background: var(--danger-soft);
   color: var(--danger);
 }
+.feedback.done {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
 .select-button {
   overflow: hidden;
   text-overflow: ellipsis;

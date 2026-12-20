@@ -70,6 +70,9 @@ const messages = {
       'Otázky, které vám nejdou, se vracejí dříve a ty zvládnuté později; nové otázky jdou od těch s nejvíce chybami. Bez něj jdou otázky popořadě.',
     'practice.queue': 'K opakování: {due}, nových: {fresh}',
     'practice.ahead': 'Teď není nic k opakování, procvičujete dopředu.',
+    'practice.doneSrs':
+      'Hotovo, teď už nic k opakování ani nového nezbývá. Klidně pokračujte dál, budete procvičovat napřed.',
+    'practice.doneOrder': 'Konec sady. Klidně pokračujte dál, otázky půjdou znovu od začátku.',
     'practice.again': 'znovu {when}',
     'practice.reset': 'Resetovat plán FSRS',
     'stats.reset': 'Resetovat statistiky',
@@ -313,6 +316,10 @@ const messages = {
       'Questions you get wrong come back sooner, the ones you know later; new questions start with those with the most mistakes. Without it questions go in order.',
     'practice.queue': 'Due: {due}, new: {fresh}',
     'practice.ahead': 'Nothing is due now, you are practising ahead.',
+    'practice.doneSrs':
+      'Done, nothing is due or new right now. Feel free to go on, you will be practising ahead.',
+    'practice.doneOrder':
+      'End of the set. Feel free to go on, the questions start again from the beginning.',
     'practice.again': 'again {when}',
     'practice.reset': 'Reset FSRS schedule',
     'stats.reset': 'Reset statistics',
