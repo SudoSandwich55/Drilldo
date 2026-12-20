@@ -1,5 +1,12 @@
+<script>
+// the test left for another page, restored on return; in memory only, gone on reload
+// shortcut: questions edited meanwhile come back as they were in the test, drop it on edit if it matters
+let saved = null
+</script>
+
 <script setup>
 import { computed, ref, watch } from 'vue'
+import { onBeforeRouteLeave } from 'vue-router'
 import { useRepo } from 'pinia-orm'
 import { useViewerStore } from '@/stores/viewer'
 import { storeToRefs } from 'pinia'
@@ -53,6 +60,44 @@ function reset() {
   questionRepo.where('type', 'flashcard').update({ rating: null })
 }
 reset()
+
+// answers, ratings and evaluations live in the repo, which Explore reuses: keep them aside
+onBeforeRouteLeave(() => {
+  if (phase.value === 'setup') return void (saved = null)
+  const ids = questions.value.map((q) => q.id)
+  saved = {
+    source: store.source,
+    phase: phase.value,
+    finished: finished.value,
+    index: index.value,
+    questions: questions.value, // shuffled and trimmed copies, in the user's order for order questions
+    flagged: store.flagged,
+    reordered: store.reordered,
+    state: questionRepo
+      .find(ids)
+      .map(({ id, showResults, responses, rating }) => ({ id, showResults, responses, rating })),
+    selected: answerRepo
+      .where('isSelected', true)
+      .get()
+      .filter((a) => ids.includes(a.questionId))
+      .map((a) => a.id),
+  }
+})
+// another set, or a question of the test deleted meanwhile: start over
+if (
+  saved?.source === store.source &&
+  questionRepo.find(saved.state.map((s) => s.id)).length === saved.state.length
+) {
+  questionRepo.save(saved.state)
+  answerRepo.save(saved.selected.map((id) => ({ id, isSelected: true })))
+  questions.value = saved.questions
+  store.flagged = saved.flagged
+  store.reordered = saved.reordered
+  index.value = saved.index
+  finished.value = saved.finished
+  phase.value = saved.phase
+}
+saved = null
 
 const current = computed(() => questions.value[index.value])
 const controlMode = computed(() => (finished.value ? 'review' : store.evalAtEnd ? 'end' : 'each'))
