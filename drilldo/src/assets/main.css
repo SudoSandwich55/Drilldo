@@ -126,7 +126,8 @@ input[type='text'],
 input[type='number'],
 input[type='search'],
 textarea,
-select {
+select,
+.select-button {
   min-width: 0;
   min-height: var(--control);
   padding: 6px 12px;
@@ -136,8 +137,10 @@ select {
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
-/* own arrow: the native one sticks to the edge and ignores padding */
-select {
+/* own arrow: the native one sticks to the edge and ignores padding;
+   .select-button is a button that opens a picker and looks like a select */
+select,
+.select-button {
   appearance: none;
   padding-right: 34px;
   background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
@@ -301,4 +304,11 @@ input[type='checkbox'] {
 .feedback.zero {
   background: var(--danger-soft);
   color: var(--danger);
+}
+.select-button {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+  cursor: pointer;
 }

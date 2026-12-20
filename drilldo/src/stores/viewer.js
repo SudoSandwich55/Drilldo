@@ -18,7 +18,7 @@ export const useViewerStore = defineStore(
     const exploreView = ref('list') // 'list' | 'single' | 'practice'
     const useSrs = ref(true) // practice: FSRS picks the questions, otherwise they go in order
     const srsCards = ref({}) // { [source]: { [question number]: FSRS card } }, see srs.js
-    const exploreCategory = ref(null) // null = all categories
+    const exploreCategories = ref(null) // chosen categories, null = all (also ones added later)
     const exploreTools = ref(true) // explore: search, filters and count shown, hidden for more room
     const explorePos = ref({}) // { [source]: question number } where browsing stopped
     const flagged = ref([]) // ids of questions flagged in the current test
@@ -56,7 +56,7 @@ export const useViewerStore = defineStore(
       exploreView,
       useSrs,
       srsCards,
-      exploreCategory,
+      exploreCategories,
       exploreTools,
       explorePos,
       flagged,

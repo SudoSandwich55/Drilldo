@@ -40,12 +40,43 @@ const searchable = all.map((q) =>
   norm([q.question, q.explanation, q.category, ...q.answers.map((a) => a.text)].join(' ')),
 )
 const categories = categoriesOf(all)
-// the remembered filter may belong to another set
-if (!categories.includes(store.exploreCategory)) store.exploreCategory = null
+// the remembered filter may belong to another set, nothing of it left means all
+const kept = store.exploreCategories?.filter((c) => categories.includes(c))
+store.exploreCategories = kept?.length ? kept : null
+// all ticked is stored as null, so "Vše" stays ticked and covers categories added later
+const chosen = computed({
+  get: () => store.exploreCategories ?? categories,
+  set: (v) => (store.exploreCategories = v.length === categories.length ? null : v),
+})
+const countIn = (c) => all.filter((q) => q.category === c).length
+const filterLabel = computed(() => {
+  const n = chosen.value.length
+  if (n === categories.length) return t('category.all')
+  if (n === 0) return t('category.noneChosen')
+  if (n === 1) return chosen.value[0] || t('category.none')
+  return t('category.some').replace('{n}', n).replace('{total}', categories.length)
+})
+// the popover lives in the top layer, placed under its button; scrolling would leave it behind
+const filterButton = ref(null)
+const filterMenu = ref(null)
+function placeFilter(e) {
+  if (e.newState !== 'open') return
+  const r = filterButton.value.getBoundingClientRect()
+  Object.assign(filterMenu.value.style, {
+    top: `${r.bottom + 6}px`,
+    left: `${r.left}px`,
+    minWidth: `${r.width}px`,
+    maxWidth: `calc(100vw - ${r.left + 8}px)`,
+  })
+  const close = () => filterMenu.value?.matches(':popover-open') && filterMenu.value.hidePopover()
+  window.addEventListener('scroll', close, { once: true, passive: true })
+}
 const list = computed(() => {
   const q = norm(query.value.trim())
-  const c = store.exploreCategory
-  return all.filter((x, i) => (c === null || x.category === c) && (!q || searchable[i].includes(q)))
+  const c = store.exploreCategories
+  return all.filter(
+    (x, i) => (c === null || c.includes(x.category)) && (!q || searchable[i].includes(q)),
+  )
 })
 
 // one-by-one position, remembered per set as the question number: ids change whenever a set is loaded again
@@ -189,15 +220,15 @@ function fromStart() {
           @click="fromStart()">
           {{ t('explore.fromStart') }}
         </button>
-        <select
+        <button
           v-if="categories.length"
-          v-model="store.exploreCategory"
-          :aria-label="t('category.label')">
-          <option :value="null">{{ t('category.all') }}</option>
-          <option v-for="c in categories" :key="c" :value="c">
-            {{ c || t('category.none') }}
-          </option>
-        </select>
+          ref="filterButton"
+          class="select-button"
+          popovertarget="category-filter"
+          :title="t('category.filter')"
+          :aria-label="`${t('category.filter')}: ${filterLabel}`">
+          {{ filterLabel }}
+        </button>
         <div class="seg" role="group" :aria-label="t('explore.view')">
           <button
             v-for="v in ['list', 'single', 'practice']"
@@ -211,6 +242,30 @@ function fromStart() {
           <input v-model="store.useSrs" type="checkbox" />
           {{ t('practice.srs') }}
         </label>
+      </div>
+      <div
+        v-if="categories.length"
+        id="category-filter"
+        ref="filterMenu"
+        popover
+        class="filter-menu"
+        @beforetoggle="placeFilter">
+        <fieldset>
+          <legend>{{ t('category.filter') }}</legend>
+          <label class="all">
+            <input
+              type="checkbox"
+              :checked="chosen.length === categories.length"
+              :indeterminate="chosen.length > 0 && chosen.length < categories.length"
+              @change="chosen = $event.target.checked ? [...categories] : []" />
+            {{ t('category.everything') }}
+          </label>
+          <label v-for="c in categories" :key="c">
+            <input v-model="chosen" type="checkbox" :value="c" />
+            {{ c || t('category.none') }}
+            <span class="muted">({{ countIn(c) }})</span>
+          </label>
+        </fieldset>
       </div>
       <p class="muted" aria-live="polite">
         {{ t('explore.count') }} {{ list.length }}
@@ -266,8 +321,45 @@ function fromStart() {
   flex-wrap: wrap;
   gap: 8px;
 }
-.toolbar select {
+.toolbar .select-button {
   flex: 0 0 auto;
+  max-width: 240px;
+}
+.filter-menu {
+  /* undo the popover's centring, placeFilter() sets the position */
+  inset: auto;
+  margin: 0;
+  max-height: min(400px, 60vh);
+  overflow: auto;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.15);
+}
+.filter-menu fieldset {
+  display: flex;
+  flex-direction: column;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.filter-menu legend {
+  padding: 4px 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.filter-menu label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  cursor: pointer;
+}
+.filter-menu .all {
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
 }
 .srs {
   display: flex;
@@ -306,9 +398,9 @@ function fromStart() {
 }
 @media (max-width: 599px) {
   /* narrow screens: the category picker shares a row with the view toggle */
-  .toolbar select {
+  .toolbar .select-button {
     flex: 1 1 120px;
-    min-width: 0;
+    max-width: none;
   }
 }
 </style>
