@@ -9,6 +9,7 @@ import Question from '../models/question'
 import { t } from '@/i18n'
 import { builtinSets, loadBuiltin, loadUploaded, deleteSet } from '@/questionSet'
 import { cardsOf } from '@/srs'
+import { build, postponed, reload } from '@/update'
 
 const store = useViewerStore()
 const questionRepo = useRepo(Question)
@@ -149,9 +150,10 @@ const toggleLocale = () => (store.locale = store.locale === 'cs' ? 'en' : 'cs')
       <button
         ref="moreButton"
         class="icon-button"
+        :class="{ 'has-update': postponed }"
         popovertarget="more-menu"
-        :title="t('menu.more')"
-        :aria-label="t('menu.more')">
+        :title="postponed ? `${t('menu.more')} – ${t('update.available')}` : t('menu.more')"
+        :aria-label="postponed ? `${t('menu.more')} – ${t('update.available')}` : t('menu.more')">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="5" cy="12" r="2" />
           <circle cx="12" cy="12" r="2" />
@@ -160,6 +162,16 @@ const toggleLocale = () => (store.locale = store.locale === 'cs' ? 'en' : 'cs')
       </button>
     </div>
     <div id="more-menu" ref="moreMenu" popover class="more-menu" @beforetoggle="placeMenu">
+      <template v-if="postponed">
+        <button class="more-item update-item" @click="choose(reload)">
+          <svg class="item-icon outline" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+          </svg>
+          {{ t('update.reload') }}
+          <template v-if="build">({{ build }})</template>
+        </button>
+        <hr />
+      </template>
       <button class="more-item" @click="choose(toggleLocale)">
         <span class="item-icon lang" aria-hidden="true">{{
           store.locale === 'cs' ? 'EN' : 'CS'
@@ -329,6 +341,24 @@ const toggleLocale = () => (store.locale = store.locale === 'cs' ? 'en' : 'cs')
 }
 .burger {
   display: none;
+}
+/* postponed update: a dot on the "⋯" button */
+.has-update {
+  position: relative;
+}
+.has-update::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--warning);
+}
+.update-item {
+  color: var(--warning);
+  font-weight: 600;
 }
 
 @media (hover: hover) {
