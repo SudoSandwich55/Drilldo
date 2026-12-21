@@ -150,6 +150,12 @@ const feedback = computed(() => {
     due: card ? untilText(dueAt(card), store.locale) : '',
   }
 })
+const countText = computed(() => {
+  const text = `${t('explore.count')} ${list.value.length}`
+  if (!practice.value || !store.useSrs) return text
+  const q = t('practice.queue').replace('{due}', queue.value.due)
+  return `${text} · ${q.replace('{fresh}', queue.value.fresh)}`
+})
 const queue = computed(() => {
   const cards = cardsOf()
   const now = new Date()
@@ -199,6 +205,16 @@ function fromStart() {
   <div class="page">
     <div class="head">
       <h1>{{ t('explore.title') }}</h1>
+      <!-- the count line hides with the tools, its numbers stay here -->
+      <div v-if="!store.exploreTools" class="counts" role="group" :aria-label="countText">
+        <span :title="t('explore.countHint')">{{ list.length }}</span>
+        <template v-if="practice && store.useSrs">
+          <span class="sep" aria-hidden="true">|</span>
+          <span class="due" :title="t('practice.dueHint')">{{ queue.due }}</span>
+          <span class="sep" aria-hidden="true">|</span>
+          <span class="fresh" :title="t('practice.freshHint')">{{ queue.fresh }}</span>
+        </template>
+      </div>
       <button
         class="icon-button"
         :title="t('explore.tools')"
@@ -274,16 +290,11 @@ function fromStart() {
           </label>
         </fieldset>
       </div>
-      <p class="muted" aria-live="polite">
-        {{ t('explore.count') }} {{ list.length }}
-        <template v-if="practice && store.useSrs">
-          · {{ t('practice.queue').replace('{due}', queue.due).replace('{fresh}', queue.fresh) }}
-        </template>
-      </p>
-      <p v-if="practice && store.useSrs && list.length && !queue.due && !queue.fresh" class="muted">
-        {{ t('practice.ahead') }}
-      </p>
+      <p class="muted" aria-live="polite">{{ countText }}</p>
     </div>
+    <p v-if="practice && store.useSrs && list.length && !queue.due && !queue.fresh" class="muted">
+      {{ t('practice.ahead') }}
+    </p>
     <template v-if="store.exploreView === 'list'">
       <QuestionComponent v-for="q in list" :key="q.id" :question="q" />
     </template>
@@ -317,8 +328,27 @@ function fromStart() {
 .head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
+}
+.head .icon-button {
+  margin-left: auto;
+}
+.counts {
+  display: flex;
+  gap: 6px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: help;
+}
+.counts .sep {
+  color: var(--muted);
+  font-weight: 400;
+}
+.counts .due {
+  color: var(--warning);
+}
+.counts .fresh {
+  color: var(--primary);
 }
 /* same spacing as the page, which this wrapper would otherwise collapse */
 .tools {

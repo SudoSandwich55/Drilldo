@@ -47,6 +47,7 @@ const messages = {
     'explore.title': 'Procházení otázek',
     'explore.search': 'Hledat v otázkách',
     'explore.count': 'Otázek:',
+    'explore.countHint': 'Počet otázek',
     'explore.tools': 'Zobrazit nebo skrýt vyhledávání a filtry',
     'explore.none': 'Hledání nic nenašlo.',
 
@@ -69,6 +70,8 @@ const messages = {
     'practice.srsHint':
       'Otázky, které vám nejdou, se vracejí dříve a ty zvládnuté později; nové otázky jdou od těch s nejvíce chybami. Bez něj jdou otázky popořadě.',
     'practice.queue': 'K opakování: {due}, nových: {fresh}',
+    'practice.dueHint': 'K opakování',
+    'practice.freshHint': 'Nové otázky',
     'practice.ahead': 'Teď není nic k opakování, procvičujete dopředu.',
     'practice.doneSrs':
       'Hotovo, teď už nic k opakování ani nového nezbývá. Klidně pokračujte dál, budete procvičovat napřed.',
@@ -293,6 +296,7 @@ const messages = {
     'explore.title': 'Explore questions',
     'explore.search': 'Search questions',
     'explore.count': 'Questions:',
+    'explore.countHint': 'Number of questions',
     'explore.tools': 'Show or hide search and filters',
     'explore.none': 'Nothing matches the search.',
 
@@ -315,6 +319,8 @@ const messages = {
     'practice.srsHint':
       'Questions you get wrong come back sooner, the ones you know later; new questions start with those with the most mistakes. Without it questions go in order.',
     'practice.queue': 'Due: {due}, new: {fresh}',
+    'practice.dueHint': 'Due for review',
+    'practice.freshHint': 'New questions',
     'practice.ahead': 'Nothing is due now, you are practising ahead.',
     'practice.doneSrs':
       'Done, nothing is due or new right now. Feel free to go on, you will be practising ahead.',
